@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2D5B">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>BekamGo Prototipe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one phone-width app column, sticky brand header, fixed bottom tab bar; desktop centers the column on a soft ground */
+:root{
+  --navy:#0B2D5B; --navy-line:#0B2D5B; --teal:#00A884; --teal-ink:#00775E; --mint:#E6F7F3;
+  --ground:#DDEBEE; --bg:#F6FAFA; --card:#FFFFFF; --line:#D5E4E3; --ink:#18304F; --soft:#506178;
+  --warn-bg:#FFF4E5; --warn:#8A4B00; --bad-bg:#FDECEC; --bad:#A12626; --ok-bg:#E3F6EF; --ok:#0B6B4E;
+  --info-bg:#E8EFFA; --info:#1F4C8F; --head:#0B2D5B; --head-ink:#FFFFFF;
+  --font:'Poppins', 'Segoe UI', Arial, sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#071425; --bg:#0D1B2E; --card:#14263D; --line:#24405F; --ink:#E7F0F7; --soft:#A7B8CB; --mint:#123A3A;
+  --teal-ink:#4FD6B1; --warn-bg:#3A2A10; --warn:#FFCB7A; --bad-bg:#3D1A1D; --bad:#FF9A9A; --ok-bg:#0F3328; --ok:#7BE3BF;
+  --info-bg:#152B4A; --info:#A9C6F5; --head:#0A2246; --navy-line:#9CC0FF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#071425; --bg:#0D1B2E; --card:#14263D; --line:#24405F; --ink:#E7F0F7; --soft:#A7B8CB; --mint:#123A3A;
+  --teal-ink:#4FD6B1; --warn-bg:#3A2A10; --warn:#FFCB7A; --bad-bg:#3D1A1D; --bad:#FF9A9A; --ok-bg:#0F3328; --ok:#7BE3BF;
+  --info-bg:#152B4A; --info:#A9C6F5; --head:#0A2246; --navy-line:#9CC0FF; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--ground);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:440px;margin:0 auto;min-height:100%;background:var(--bg) linear-gradient(180deg,#0B2D5B 0px,#0C4470 150px,#068E87 290px,var(--bg) 470px) no-repeat;display:flex;flex-direction:column;position:relative}
+@media (min-width:520px){.app{box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(11,45,91,.15)}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+header.top{position:relative;z-index:5;background:transparent;color:#fff;
+  padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:12px}
+header.top img{width:44px;height:44px;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.brand b .go{color:#5FE0BD}
+.brand b{font-size:21px!important}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:18px;font-weight:700;letter-spacing:.2px}
+.brand > span{display:block;font-size:12px;opacity:.8}
+[hidden]{display:none!important}
+.iconbtn{position:relative;background:rgba(255,255,255,.12);border:0;border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;color:#fff}
+.iconbtn svg{width:22px;height:22px}
+.dot{position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#FF8A3D;color:#1b1b1b;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 3px}
+.mode-pill{font-size:11px;font-weight:600;background:#FFD166;color:#2b2100;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.proto{color:#CFE3EE;font-size:11.5px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));opacity:.85}
+.pagehead{display:flex;flex-direction:column;gap:8px;color:#fff}
+.pagehead h1{color:#fff}
+.pagehead .muted{color:#D2E9F0}
+.pagehead .btn.ghost{border-color:rgba(255,255,255,.5);color:#fff}
+.pagehead .steps i{background:rgba(255,255,255,.28)}
+.pagehead .steps i.on{background:#5FE0BD}
+.hello{gap:2px;padding-block:4px 6px}
+.hello h1{font-size:28px}
+.hello .muted{font-size:14px}
+main{flex:1;padding-block:16px 160px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;line-height:1.25;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:17px;margin:0;font-weight:600}
+h3{font-size:15px;margin:0;font-weight:600}
+p{margin:0}
+.muted{color:var(--soft);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.hero{background:var(--navy);color:#fff;border:0;background-image:radial-gradient(circle at 100% 0,rgba(0,168,132,.55),transparent 55%)}
+.hero .muted{color:#CFE3EE}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--teal);color:#06261F;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.danger{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible,.iconbtn:focus-visible{outline:3px solid #FFB547;outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svc{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;width:100%}
+.svc.sel,.opt.sel{border-color:var(--teal);background:var(--mint);box-shadow:inset 0 0 0 1px var(--teal)}
+.price{font-weight:600;color:var(--teal-ink);font-variant-numeric:tabular-nums}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;width:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:center;min-width:62px}
+.chip small{display:block;font-size:11px;color:var(--soft)}
+.chip b{display:block;font-size:16px}
+.chip.sel{border-color:var(--teal);background:var(--mint)}
+.chip:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal);flex:none}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--teal)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.s-menunggu{background:var(--warn-bg);color:var(--warn)}
+.s-dikonfirmasi{background:var(--info-bg);color:var(--info)}
+.s-selesai{background:var(--ok-bg);color:var(--ok)}
+.s-dibatalkan{background:var(--bad-bg);color:var(--bad)}
+.r-lolos{background:var(--ok-bg);color:var(--ok)}
+.r-konfirmasi{background:var(--warn-bg);color:var(--warn)}
+.r-ditunda{background:var(--bad-bg);color:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--soft)}
+.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.timeline{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.timeline div{position:relative;padding:4px 0;font-size:13px}
+.timeline div::before{content:"";position:absolute;left:-23px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.timeline div.done::before{background:var(--teal);border-color:var(--teal)}
+.wa{background:#DCF8C6;color:#1c2b1c;border-radius:12px 12px 12px 2px;padding:10px 12px;font-size:13px;line-height:1.45;max-width:92%}
+:root[data-theme="dark"] .wa{background:#1F4D35;color:#E6F5EA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wa{background:#1F4D35;color:#E6F5EA}}
+.wa small{display:block;text-align:right;color:inherit;opacity:.6;font-size:11px;margin-top:4px}
+.empty{text-align:center;padding:28px 16px;color:var(--soft);display:flex;flex-direction:column;gap:12px;align-items:center}
+.note{font-size:12px;color:var(--soft);background:var(--mint);border-radius:10px;padding:10px 12px}
+.alert{border-radius:12px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.alert.ok{background:var(--ok-bg);color:var(--ok)}
+.alert.warn{background:var(--warn-bg);color:var(--warn)}
+.alert.bad{background:var(--bad-bg);color:var(--bad)}
+.alert ul{margin:4px 0 0;padding-left:18px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
+nav.tabs .in{pointer-events:auto;width:100%;max-width:440px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tab{background:none;border:0;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--soft);cursor:pointer}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--teal-ink);font-weight:600}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column}
+.stat b{font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--soft)}
+.seg{display:flex;gap:6px;overflow-x:auto}
+.seg button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:440px;max-height:88%;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;
+  padding-block:18px calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.stars button{background:none;border:0;font-size:26px;cursor:pointer;color:#C9D6D5;padding:0 2px}
+.stars button.on{color:#F4B400}
+.err{color:var(--bad);font-size:12px}
+.health{box-shadow:0 12px 30px rgba(6,40,70,.18);border:0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:var(--mint);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.metric span{font-size:11px;color:var(--soft)}
+.metric b{font-size:20px;font-variant-numeric:tabular-nums;line-height:1.2}
+.metric small{font-size:11px;color:var(--soft)}
+.metric b{color:var(--navy-line)}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;background:var(--ok-bg);color:var(--ok);width:max-content}
+.tag.hi{background:var(--warn-bg);color:var(--warn)}
+.metric .tag{background:var(--card)}
+.metric .tag.hi{background:var(--warn-bg)}
+.tag.lo{background:var(--info-bg);color:var(--info)}
+
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:500;text-align:center;line-height:1.25}
+.mi i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--mint);color:var(--teal-ink)}
+.mi i svg{width:24px;height:24px}
+.mi.main i{background:var(--teal);color:#06261F}
+.hrow{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;width:100%}
+.date{flex:none;width:52px;border-radius:12px;background:var(--mint);color:var(--teal-ink);text-align:center;padding:6px 0;line-height:1.1}
+.date b{display:block;font-size:20px}
+.date small{display:block;font-size:11px;font-weight:600}
+.hrow .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--font);font-size:10px;fill:var(--soft)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.idcard{display:flex;gap:14px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--teal);color:#06261F;display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
+.radios{display:flex;flex-direction:column;gap:8px}
+.menu{grid-template-columns:repeat(4,1fr);gap:8px}
+.mi{padding:12px 4px 10px;font-size:11.5px;gap:6px}
+.mi i{width:42px;height:42px}
+.avatar.sm{width:44px;height:44px;font-size:17px}
+.avatar.w{background:var(--navy);color:#fff}
+.ver{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:1px 8px;vertical-align:middle;white-space:nowrap}
+.ver .ck{width:12px;height:12px}
+.starrow{letter-spacing:1px;white-space:nowrap}
+.starrow span{color:#C9D6D5}
+.starrow span.on{color:#F4B400}
+.review{gap:6px;padding:12px 14px}
+ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+ul.plain li{display:flex;gap:8px;align-items:flex-start}
+ul.plain .ck{width:16px;height:16px;color:var(--teal-ink);flex:none;margin-top:3px}
+.urgent{color:var(--bad)}
+.c-diterima{background:var(--warn-bg);color:var(--warn)}
+.c-ditinjau{background:var(--info-bg);color:var(--info)}
+.c-selesai{background:var(--ok-bg);color:var(--ok)}
+.hrow .grow b{font-weight:600}
+.tav{display:block;border-radius:50%;overflow:hidden;flex:none;background:#DDF3EC;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--teal)}
+.tav svg,.tav img{display:block;width:100%;height:100%;object-fit:cover}
+.tav.sm{width:56px;height:56px}
+.tav.lg{width:92px;height:92px}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.ver.gold{color:#7A4F00;background:#FFF1CC}
+.ver.navy{color:#fff;background:#0B2D5B}
+label.sortsel{flex-direction:row;align-items:center;gap:10px;color:#fff;font-weight:600}
+.sortsel select{width:auto;flex:1}
+.fab{position:fixed;z-index:8;right:max(16px,calc((100vw - 440px)/2 + 16px));bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px 12px 14px;background:#C2410C;color:#fff;font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 10px 24px rgba(120,30,0,.35)}
+.fab svg{width:24px;height:24px}
+.fab:focus-visible{outline:3px solid #FFB547;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.fab{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <img alt="" src="data:image/png;base64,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">
+    <div class="brand"><b id="brandTitle">BekamGo</b><span id="brandSub">Bekam Profesional, Datang ke Rumah.</span></div>
+    <button class="iconbtn" id="bellBtn" data-act="notif" aria-label="Notifikasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="dot" id="bellDot" hidden>0</span>
+    </button>
+  </header>
+  <div class="proto">Prototipe uji coba. Data hanya tersimpan di perangkat ini.</div>
+  <main id="main"><div class="card"><p>Memuat BekamGo…</p></div></main>
+  <nav class="tabs"><div class="in" id="tabs"></div></nav>
+</div>
+<button class="fab" id="fab" data-act="help" aria-label="Bantuan dan aduan" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Aduan</span></button>
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- data tetap (contoh prototipe) ---------- */
+var SERVICES=[
+  {id:"sunnah",name:"Bekam Sunnah",desc:"Bekam basah di titik sunnah, ±45 menit",price:150000,people:1},
+  {id:"kering",name:"Bekam Kering",desc:"Tanpa sayatan, cocok untuk pemula, ±40 menit",price:120000,people:1},
+  {id:"sinergi",name:"Bekam + Pijat Relaksasi",desc:"Bekam sunnah lalu pijat punggung, ±75 menit",price:200000,people:1},
+  {id:"keluarga",name:"Paket Keluarga",desc:"3 orang di satu alamat, satu kunjungan",price:390000,people:3}
+];
+var TIMES=["08:00","10:00","13:00","15:30","19:00","20:30"];
+var KEC=["Alam Barajo","Danau Sipin","Danau Teluk","Jambi Selatan","Jambi Timur","Jelutung","Kota Baru","Paal Merah","Pasar Jambi","Pelayangan","Telanaipura"];
+var THERAPISTS=[
+  {id:"ahmad",n:"Terapis Ahmad",g:"pria",exp:6,jobs:128,skill:"Bekam sunnah, bekam kering",area:"Telanaipura, Kota Baru, Alam Barajo",cert:"Sertifikat kompetensi bekam (contoh)",lic:"[nomor izin contoh]"},
+  {id:"rudi",n:"Terapis Rudi",g:"pria",exp:3,jobs:54,skill:"Bekam sunnah, bekam + pijat relaksasi",area:"Jelutung, Jambi Selatan, Paal Merah",cert:"Sertifikat kompetensi bekam (contoh)",lic:"[nomor izin contoh]"},
+  {id:"nurul",n:"Terapis Nurul",g:"wanita",exp:5,jobs:97,skill:"Bekam sunnah, pasien lansia",area:"Kota Baru, Jelutung, Telanaipura",cert:"Sertifikat kompetensi bekam (contoh)",lic:"[nomor izin contoh]"},
+  {id:"sari",n:"Terapis Sari",g:"wanita",exp:2,jobs:31,skill:"Bekam kering, paket keluarga",area:"Alam Barajo, Danau Sipin, Pasar Jambi",cert:"Sertifikat kompetensi bekam (contoh)",lic:"[nomor izin contoh]"}
+];
+var SAMPLE_REVIEWS=[
+  {t:"ahmad",r:5,name:"Pelanggan contoh 1",text:"Datang tepat waktu dan menjelaskan prosedurnya dulu.",d:12},
+  {t:"ahmad",r:5,name:"Pelanggan contoh 2",text:"Alat dibuka dari kemasan baru di depan saya.",d:30},
+  {t:"ahmad",r:4,name:"Pelanggan contoh 3",text:"Ramah, hanya sedikit terlambat karena hujan.",d:45},
+  {t:"rudi",r:4,name:"Pelanggan contoh 4",text:"Pijatnya enak, komunikasinya sopan.",d:9},
+  {t:"rudi",r:4,name:"Pelanggan contoh 5",text:"",d:27},
+  {t:"nurul",r:5,name:"Pelanggan contoh 6",text:"Sabar menangani ibu saya yang sudah sepuh.",d:6},
+  {t:"nurul",r:5,name:"Pelanggan contoh 7",text:"Tensi diperiksa dulu sebelum mulai, jadi tenang.",d:20},
+  {t:"sari",r:5,name:"Pelanggan contoh 8",text:"Cocok untuk satu keluarga, cepat dan rapi.",d:15},
+  {t:"sari",r:4,name:"Pelanggan contoh 9",text:"Nyaman karena terapisnya perempuan.",d:33}
+];
+var FANIA="SMK Kesehatan Fania Salsabila, Kota Jambi";
+var COND=[
+  {id:"hamil",t:"Sedang hamil",lv:"ditunda"},
+  {id:"pembekuan",t:"Hemofilia atau gangguan pembekuan darah",lv:"ditunda"},
+  {id:"pengencer",t:"Rutin minum obat pengencer darah",lv:"ditunda"},
+  {id:"jantung",t:"Penyakit jantung berat atau memakai alat pacu jantung",lv:"ditunda"},
+  {id:"demam",t:"Sedang demam atau sakit akut hari ini",lv:"ditunda"},
+  {id:"kulit",t:"Luka, infeksi, atau penyakit kulit di area punggung",lv:"ditunda"},
+  {id:"diabetes",t:"Diabetes",lv:"konfirmasi"},
+  {id:"anemia",t:"Anemia atau sering pusing saat berdiri",lv:"konfirmasi"},
+  {id:"haid",t:"Sedang menstruasi",lv:"konfirmasi"},
+  {id:"obat",t:"Minum obat rutin lainnya",lv:"konfirmasi"},
+  {id:"operasi",t:"Operasi atau donor darah dalam 1 bulan terakhir",lv:"konfirmasi"},
+  {id:"pingsan",t:"Mudah pingsan atau takut melihat darah",lv:"konfirmasi"}
+];
+var BPH={tinggi:"Pernah dinyatakan tensi tinggi",rendah:"Pernah dinyatakan tensi rendah",normal:"Tensi biasanya normal",tidaktahu:"Belum pernah cek / tidak tahu"};
+var STATUS_LABEL={menunggu:"Menunggu konfirmasi",dikonfirmasi:"Dikonfirmasi",selesai:"Selesai",dibatalkan:"Dibatalkan"};
+var RESULT_LABEL={lolos:"Lolos skrining mandiri",konfirmasi:"Perlu perhatian terapis",ditunda:"Ditunda, konsultasi dulu"};
+var ADMIN_PIN="1234";
+
+/* ---------- penyimpanan lokal ---------- */
+var KEY="bekamgo-proto-v1";
+var mem=null;
+function blank(){return {profile:{name:"",wa:"",gender:"",birth:""},orders:[],screenings:[],checks:[],notifs:[],reviews:[],complaints:[],therPhotos:{},seq:0,cseq:0,seenNotif:0}}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var d=Object.assign(blank(),JSON.parse(raw));d.profile=Object.assign(blank().profile,d.profile||{});return d}}catch(e){}return mem||blank()}
+var S=load();
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- utilitas ---------- */
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rp(n){return "Rp"+Number(n).toLocaleString("id-ID")}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function pad(n){return (n<10?"0":"")+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parseDT(date,time){var a=date.split("-"),b=time.split(":");return new Date(+a[0],+a[1]-1,+a[2],+b[0],+b[1])}
+var fmtDay=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+var fmtShort=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"numeric",month:"short"});
+var fmtStamp=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+var fmtDate=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"});
+var fmtMon=new Intl.DateTimeFormat("id-ID",{month:"short"});
+function dayLabel(date){var a=date.split("-");return fmtDay.format(new Date(+a[0],+a[1]-1,+a[2]))}
+function stamp(ts){return fmtStamp.format(new Date(ts)).replace(/\./g,":")}
+function dateOnly(ts){return fmtDate.format(new Date(ts))}
+function svc(id){for(var i=0;i<SERVICES.length;i++)if(SERVICES[i].id===id)return SERVICES[i];return SERVICES[0]}
+function normWA(w){w=String(w||"").replace(/[^0-9]/g,"");if(w.indexOf("62")===0)w="0"+w.slice(2);return w}
+function validWA(w){return /^08[0-9]{8,12}$/.test(normWA(w))}
+function toast(msg){var r=document.getElementById("toastRoot");r.innerHTML='<div class="toast" role="status">'+esc(msg)+'</div>';clearTimeout(toast.t);toast.t=setTimeout(function(){r.innerHTML=""},2600)}
+function pill(cls,label){return '<span class="pill '+cls+'">'+esc(label)+'</span>'}
+function locText(o){return o.locType==="fania"?FANIA:(o.address+", Kec. "+o.kecamatan)}
+function dec1(n){return String(n).replace(".",",")}
+
+/* ---------- kategori tensi (informasi umum, bukan diagnosis) ---------- */
+function bpCat(s,d){s=+s;d=+d;if(s<90||d<60)return {t:"Rendah",c:"lo"};if(s<130&&d<85)return {t:"Normal",c:""};if(s<140&&d<90)return {t:"Agak tinggi",c:"hi"};return {t:"Tinggi",c:"hi"}}
+
+/* ---------- skrining mandiri ---------- */
+function evaluate(sc){
+  var res="lolos",reasons=[],notes=["Tensi, nadi, dan suhu diperiksa terapis sebelum tindakan."];
+  function up(l){if(l==="ditunda")res="ditunda";else if(l==="konfirmasi"&&res!=="ditunda")res="konfirmasi"}
+  COND.forEach(function(c){if(sc.conditions.indexOf(c.id)>-1){up(c.lv);reasons.push(c.t)}});
+  var age=+sc.age;
+  if(age&&age<18){up("konfirmasi");reasons.push("Usia di bawah 18 tahun: perlu izin dan pendampingan orang tua")}
+  if(age>=60){up("konfirmasi");reasons.push("Usia 60 tahun ke atas")}
+  if(sc.bpHist==="tinggi"||sc.bpHist==="rendah"){up("konfirmasi");reasons.push(BPH[sc.bpHist])}
+  return {result:res,reasons:reasons,notes:notes};
+}
+function screeningsFor(wa){wa=normWA(wa);return S.screenings.filter(function(x){return x.wa===wa}).sort(function(a,b){return b.at-a.at})}
+function checksFor(wa){wa=normWA(wa);return S.checks.filter(function(x){return x.wa===wa}).sort(function(a,b){return b.at-a.at})}
+function byId(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];return null}
+function bpHistText(sc){if(sc.bpHist)return BPH[sc.bpHist];if(sc.sys)return sc.sys+"/"+sc.dia+" mmHg (isian sendiri)";return "Tidak diketahui"}
+function screeningBlock(sc){
+  var conds=sc.conditions.map(function(id){var c=byId(COND,id);return c?c.t:id});
+  var cls=sc.result==="lolos"?"ok":sc.result==="konfirmasi"?"warn":"bad";
+  var h='<div class="alert '+cls+'"><b>'+esc(RESULT_LABEL[sc.result])+'</b>';
+  if(sc.reasons.length)h+='<ul>'+sc.reasons.map(function(r){return '<li>'+esc(r)+'</li>'}).join("")+'</ul>';
+  if(sc.result==="lolos"&&!sc.reasons.length)h+='<span>Tidak ada kondisi yang perlu diwaspadai dari jawaban Anda.</span>';
+  (sc.notes||[]).forEach(function(n){h+='<span>'+esc(n)+'</span>'});
+  h+='</div><dl class="kv"><dt>Tanggal</dt><dd>'+esc(stamp(sc.at))+'</dd><dt>Nama</dt><dd>'+esc(sc.name)+'</dd><dt>Usia</dt><dd>'+esc(sc.age)+' tahun</dd><dt>Jenis kelamin</dt><dd>'+(sc.gender==="wanita"?"Perempuan":"Laki-laki")+'</dd>'+
+     '<dt>Riwayat tensi</dt><dd>'+esc(bpHistText(sc))+'</dd><dt>Kondisi</dt><dd>'+(conds.length?esc(conds.join("; ")):"Tidak ada")+'</dd><dt>Keluhan</dt><dd>'+(sc.complaint?esc(sc.complaint):"-")+'</dd></dl>'+
+     '<p class="note">Skrining mandiri bukan diagnosis. Kelayakan akhir ditentukan terapis setelah pemeriksaan di lokasi. Aturan di prototipe masih contoh dan perlu divalidasi tenaga kesehatan berwenang.</p>';
+  return h;
+}
+function checkBlock(c){
+  var cat=bpCat(c.sys,c.dia);
+  return '<div class="alert '+(c.decision==="lanjut"?"ok":"bad")+'"><b>'+(c.decision==="lanjut"?"Layak, tindakan dilanjutkan":"Tindakan ditunda")+'</b>'+(c.note?'<span>'+esc(c.note)+'</span>':"")+'</div>'+
+    '<dl class="kv"><dt>Tanggal periksa</dt><dd>'+esc(stamp(c.at))+'</dd><dt>Diperiksa oleh</dt><dd>'+esc(c.therapist||"Terapis")+'</dd><dt>Nama</dt><dd>'+esc(c.name)+'</dd>'+
+    '<dt>Tekanan darah</dt><dd>'+esc(c.sys+"/"+c.dia)+' mmHg · '+esc(cat.t)+'</dd><dt>Nadi</dt><dd>'+esc(c.pulse)+' x/menit</dd><dt>Suhu</dt><dd>'+esc(dec1(c.temp))+' °C</dd>'+
+    (c.sugar?'<dt>Gula darah sewaktu</dt><dd>'+esc(c.sugar)+' mg/dL</dd>':"")+'</dl>'+
+    '<p class="note">Kategori tensi hanya informasi umum dan bukan diagnosis.</p>';
+}
+
+/* ---------- notifikasi & pengingat ---------- */
+function pushNotif(orderId,title,body,wa,cmpId){S.notifs.unshift({id:uid("n"),at:Date.now(),orderId:orderId,title:title,body:body,wa:wa||"",cmpId:cmpId||""})}
+function myNotifs(){var ids=myOrders().map(function(o){return o.id}),wa=normWA(S.profile.wa);return S.notifs.filter(function(n){return (n.orderId&&ids.indexOf(n.orderId)>-1)||(wa&&n.wa===wa)})}
+function reminderTimes(o){var t=parseDT(o.date,o.time).getTime();return [{label:"H-1",at:t-24*3600e3},{label:"2 jam sebelum",at:t-2*3600e3}]}
+function waText(o){return "Assalamu’alaikum "+o.patient.name+", ini pengingat dari BekamGo. Jadwal "+svc(o.service).name+" Anda: "+dayLabel(o.date)+" pukul "+o.time+" WIB di "+locText(o)+". Balas 1 untuk konfirmasi atau 2 untuk mengubah jadwal."}
+function unreadCount(){return myNotifs().filter(function(n){return n.at>S.seenNotif}).length}
+
+/* ---------- state tampilan ---------- */
+var V={mode:"user",tab:"home",bk:null,solo:null,healthSeg:"periksa",admFilter:"menunggu"};
+try{if(sessionStorage.getItem("bekamgo-admin")==="1"){V.mode="admin";V.tab="adm"}}catch(e){}
+function newForm(){var p=S.profile;return {patientName:p.name||"",age:p.birth?String(ageFrom(p.birth)):"",gender:p.gender||"",bpHist:"",conditions:[],complaint:"",errors:{}}}
+function ageFrom(b){var d=new Date(b),n=new Date();var a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a}
+function newBooking(serviceId){
+  var p=S.profile;
+  return Object.assign(newForm(),{step:1,service:serviceId||"",date:"",time:"",locType:"rumah",address:"",kecamatan:"",therapistPref:"bebas",bookerName:p.name||"",wa:p.wa||"",screen:null,reminder:true});
+}
+
+/* ---------- ikon ---------- */
+function ico(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
+var IC={
+  home:ico('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  list:ico('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+  heart:ico('<path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/>'),
+  user:ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  grid:ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+  users:ico('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/>'),
+  cup:ico('<path d="M7 9h10v3a5 5 0 0 1-10 0z"/><path d="M9 9V6h6v3"/><path d="M12 17v4M8 21h8"/>'),
+  clip:ico('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>'),
+  bell:ico('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+  tag:ico('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.5"/>'),
+  award:ico('<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/><path d="m10 9 1.5 1.5L14.5 7.5"/>'),
+  flag:ico('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>'),
+  check:'<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'
+};
+
+/* ---------- render utama ---------- */
+function render(){
+  var main=document.getElementById("main");
+  document.getElementById("brandTitle").innerHTML='Bekam<span class="go">Go</span>'+(V.mode==="admin"?' <span class="mode-pill">Admin</span>':"");
+  document.getElementById("brandSub").textContent=V.mode==="admin"?"Panel admin dan terapis":"Bekam Profesional, Datang ke Rumah.";
+  var u=unreadCount(),dot=document.getElementById("bellDot");dot.hidden=V.mode==="admin"||!u;dot.textContent=u;
+  document.getElementById("bellBtn").hidden=V.mode==="admin";
+  document.getElementById("fab").hidden=V.mode==="admin"||!!V.cmp;
+  var tabs=V.mode==="admin"
+    ?[["adm","Pesanan",IC.grid],["pasien","Pasien",IC.users],["aduan","Aduan",IC.flag],["profil","Lainnya",IC.user]]
+    :[["home","Beranda",IC.home],["orders","Pesanan",IC.list],["kesehatan","Kesehatan",IC.heart],["profil","Profil",IC.user]];
+  var t=document.getElementById("tabs");t.style.gridTemplateColumns="repeat("+tabs.length+",1fr)";
+  t.innerHTML=tabs.map(function(x){var on=V.tab===x[0];return '<button class="tab'+(on?" on":"")+'" data-act="tab" data-v="'+x[0]+'" aria-current="'+(on?"page":"false")+'">'+x[2]+'<span>'+x[1]+'</span></button>'}).join("");
+  var h;
+  if(V.mode==="admin")h=V.tab==="pasien"?viewPatients():V.tab==="aduan"?viewAdminComplaints():V.tab==="profil"?viewAdminExit():viewAdmin();
+  else if(V.bk)h=viewBooking();
+  else if(V.cmp)h=viewComplaintForm();
+  else if(V.tab==="terapis")h=viewTherapists();
+  else if(V.tab==="aduan")h=viewComplaints();
+  else if(V.solo)h=viewSolo();
+  else if(V.tab==="orders")h=viewOrders();
+  else if(V.tab==="kesehatan")h=viewHealth();
+  else if(V.tab==="profil")h=viewProfile();
+  else h=viewHome();
+  main.innerHTML=h;
+}
+
+/* ---------- komponen kesehatan ---------- */
+function latestCheck(){var wa=S.profile.wa;return wa?checksFor(wa)[0]:null}
+function healthCard(){
+  var c=latestCheck(),sc=S.profile.wa?screeningsFor(S.profile.wa)[0]:null;
+  if(c){var cat=bpCat(c.sys,c.dia);
+    return '<div class="card health"><div class="between"><h2>Kesehatan terakhir</h2><span class="muted">'+esc(dateOnly(c.at))+'</span></div>'+
+      '<div class="metrics"><div class="metric"><span>Tekanan darah</span><b>'+esc(c.sys+"/"+c.dia)+'</b><span class="tag '+cat.c+'">'+esc(cat.t)+'</span></div>'+
+      '<div class="metric"><span>Nadi</span><b>'+esc(c.pulse)+'</b><small>x/menit</small></div><div class="metric"><span>Suhu</span><b>'+esc(dec1(c.temp))+'</b><small>°C</small></div></div>'+
+      '<p class="muted">Diperiksa '+esc(c.therapist||"terapis")+' sebelum '+esc(c.service||"layanan")+'</p><button class="btn ghost small" data-act="tab" data-v="kesehatan">Lihat riwayat kesehatan</button></div>';}
+  if(sc)return '<div class="card health"><div class="between"><h2>Kesehatan terakhir</h2><span class="muted">'+esc(dateOnly(sc.at))+'</span></div><p>Skrining mandiri: <b>'+esc(RESULT_LABEL[sc.result])+'</b></p><p class="muted">Tensi, nadi, dan suhu akan tercatat di sini setelah terapis memeriksa Anda saat kunjungan.</p><button class="btn ghost small" data-act="tab" data-v="kesehatan">Lihat riwayat kesehatan</button></div>';
+  return '<div class="card health"><h2>Riwayat kesehatan Anda</h2><p class="muted">Belum ada catatan. Setiap kunjungan, terapis memeriksa tensi, nadi, dan suhu, lalu hasilnya tersimpan di sini lengkap dengan tanggalnya.</p><div class="row"><button class="btn small" data-act="solo">Isi skrining mandiri</button><button class="btn ghost small" data-act="demo-user">Lihat contoh</button></div></div>';
+}
+function bpChart(list){
+  var pts=list.slice(0,6).reverse();if(pts.length<2)return "";
+  var W=320,H=150,L=34,R=24,T=10,B=26,min=50,max=180;
+  function x(i){return L+(W-L-R)*(pts.length===1?0.5:i/(pts.length-1))}
+  function y(v){return T+(H-T-B)*(1-(v-min)/(max-min))}
+  var g="";[60,90,120,150,180].forEach(function(v){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v+'</text>'});
+  function line(k,col){var d=pts.map(function(p,i){return (i?"L":"M")+x(i).toFixed(1)+" "+y(+p[k]).toFixed(1)}).join(" ");
+    return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map(function(p,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(+p[k]).toFixed(1)+'" r="'+(i===pts.length-1?4.5:3)+'" fill="'+col+'"/>'}).join("")}
+  var lab=pts.map(function(p,i){var d=new Date(p.at);return '<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+d.getDate()+" "+esc(fmtMon.format(d))+'</text>'}).join("");
+  return '<div class="card"><h3>Tren tekanan darah</h3><svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik tekanan darah sistolik dan diastolik dari '+pts.length+' pemeriksaan terakhir">'+g+line("sys","var(--navy-line,#0B2D5B)")+line("dia","#00A884")+lab+'</svg>'+
+    '<div class="legend"><span style="--c:var(--navy-line,#0B2D5B)">Sistolik (atas)</span><span style="--c:#00A884">Diastolik (bawah)</span></div></div>';
+}
+function healthTimeline(wa,limit){
+  var items=checksFor(wa).map(function(c){return {at:c.at,kind:"c",o:c}}).concat(screeningsFor(wa).map(function(s){return {at:s.at,kind:"s",o:s}})).sort(function(a,b){return b.at-a.at});
+  if(limit)items=items.slice(0,limit);
+  return items.map(function(it){var d=new Date(it.at),o=it.o;
+    var date='<span class="date"><b>'+d.getDate()+'</b><small>'+esc(fmtMon.format(d))+' '+String(d.getFullYear()).slice(2)+'</small></span>';
+    if(it.kind==="c"){var cat=bpCat(o.sys,o.dia);return '<button class="hrow" data-act="chk-view" data-id="'+o.id+'">'+date+'<span class="grow"><b>Pemeriksaan terapis</b><span class="muted">Tensi '+esc(o.sys+"/"+o.dia)+' ('+esc(cat.t.toLowerCase())+') · Nadi '+esc(o.pulse)+' · Suhu '+esc(dec1(o.temp))+'</span></span></button>'}
+    return '<button class="hrow" data-act="scr-view" data-id="'+o.id+'">'+date+'<span class="grow"><b>Skrining mandiri</b><span class="muted">'+esc(RESULT_LABEL[o.result])+'</span></span></button>'}).join("");
+}
+
+/* ---------- beranda ---------- */
+function upcoming(){var now=Date.now();return myOrders().filter(function(o){return (o.status==="menunggu"||o.status==="dikonfirmasi")&&parseDT(o.date,o.time).getTime()>now-3*3600e3}).sort(function(a,b){return parseDT(a.date,a.time)-parseDT(b.date,b.time)})}
+function viewHome(){
+  var name=S.profile.name?esc(S.profile.name.split(" ")[0]):"";
+  var hr=new Date().getHours(),waktu=hr<11?"pagi":hr<15?"siang":hr<18?"sore":"malam";
+  var h='<div class="pagehead hello"><p class="muted">Selamat '+waktu+'</p><h1>Halo, '+(name||"Sahabat Sehat")+'</h1><p class="muted">'+(name?"Semoga sehat selalu. Mau dibekam kapan?":"Bekam profesional, terapis datang ke rumah Anda.")+'</p></div>';
+  h+=healthCard();
+  var menu=[["book","Pesan bekam",IC.cup,1],["tab:orders","Pesanan saya",IC.list],["tab:terapis","Terapis",IC.award],["solo","Skrining mandiri",IC.clip],["tab:kesehatan","Riwayat kesehatan",IC.heart],["notif","Pengingat",IC.bell],["layanan","Layanan & harga",IC.tag],["tab:aduan","Aduan",IC.flag]];
+  h+='<div class="menu">'+menu.map(function(m){var a=m[0].split(":");return '<button class="mi'+(m[3]?" main":"")+'" data-act="'+a[0]+'"'+(a[1]?' data-v="'+a[1]+'"':"")+'><i>'+m[2]+'</i>'+m[1]+'</button>'}).join("")+'</div>';
+  var up=upcoming();
+  if(up.length){var o=up[0];
+    h+='<div class="card"><div class="between"><h2>Jadwal terdekat</h2>'+pill("s-"+o.status,STATUS_LABEL[o.status])+'</div><p><b>'+esc(svc(o.service).name)+'</b></p><p class="muted">'+esc(dayLabel(o.date))+' · '+esc(o.time)+' WIB</p><p class="muted">'+esc(locText(o))+'</p><button class="btn ghost small" data-act="order" data-id="'+o.id+'">Lihat detail</button></div>'}
+  else h+='<div class="card"><h2>Belum ada jadwal</h2><p class="muted">Pesan sekarang dan terima pengingat otomatis lewat WhatsApp sebelum terapis datang.</p><button class="btn full" data-act="book">Pesan bekam</button></div>';
+  return h;
+}
+function layananSheet(){
+  openSheet('<h2>Layanan &amp; harga</h2>'+SERVICES.map(function(s){return '<button class="svc" data-act="book" data-v="'+s.id+'"><div class="between" style="width:100%"><h3>'+esc(s.name)+'</h3><span class="price">'+rp(s.price)+'</span></div><span class="muted">'+esc(s.desc)+'</span></button>'}).join("")+
+    '<p class="note">Harga contoh prototipe, sudah termasuk transport radius ±10 km dan alat sekali pakai.</p><button class="btn ghost full" data-act="close">Tutup</button>');
+}
+
+/* ---------- formulir skrining (dipakai di pemesanan dan skrining mandiri) ---------- */
+function screeningForm(f,people){
+  var e=f.errors||{},h="";
+  var prev=validWA(f.wa||S.profile.wa)?screeningsFor(f.wa||S.profile.wa):[];
+  if(prev.length){var last=prev[0];
+    h+='<div class="card"><div class="between"><h3>Skrining sebelumnya</h3>'+pill("r-"+last.result,RESULT_LABEL[last.result])+'</div><p class="muted">'+esc(last.name)+' · '+esc(stamp(last.at))+'</p>'+
+      '<div class="row"><button class="btn ghost small" data-act="scr-view" data-id="'+last.id+'">Lihat detail</button><button class="btn small" data-act="scr-reuse" data-id="'+last.id+'">Salin jawaban</button></div><p class="muted">Periksa lagi apakah kondisi hari ini masih sama.</p></div>'}
+  h+='<div class="card"><h3>Penerima layanan</h3>'+(people>1?'<p class="muted">Isi untuk penerima pertama. Anggota keluarga lain diperiksa terapis di lokasi.</p>':"")+
+    '<label class="f" for="f-pn">Nama<input id="f-pn" type="text" data-bind="patientName" value="'+esc(f.patientName)+'"></label>'+(e.patientName?'<span class="err">'+e.patientName+'</span>':"")+
+    '<div class="grid2"><label class="f" for="f-age">Usia (tahun)<input id="f-age" type="number" inputmode="numeric" min="1" max="110" data-bind="age" value="'+esc(f.age)+'"></label>'+
+    '<label class="f" for="f-g">Jenis kelamin<select id="f-g" data-bind="gender"><option value="">Pilih</option><option value="pria"'+(f.gender==="pria"?" selected":"")+'>Laki-laki</option><option value="wanita"'+(f.gender==="wanita"?" selected":"")+'>Perempuan</option></select></label></div>'+
+    (e.age?'<span class="err">'+e.age+'</span>':"")+(e.gender?'<span class="err">'+e.gender+'</span>':"")+'</div>';
+  h+='<div class="card"><h3>Riwayat tekanan darah</h3><p class="muted">Tidak perlu mengukur sendiri. Terapis akan mengukur tensi, nadi, dan suhu sebelum tindakan.</p><div class="radios">'+
+    Object.keys(BPH).map(function(k){return opt("f-bph",k,f.bpHist===k,BPH[k],"")}).join("")+'</div>'+(e.bpHist?'<span class="err">'+e.bpHist+'</span>':"")+'</div>';
+  var g=f.gender;
+  h+='<div class="card"><h3>Centang kondisi yang sesuai</h3><div>'+COND.filter(function(c){return !(g==="pria"&&(c.id==="hamil"||c.id==="haid"))}).map(function(c){
+    return '<label class="check" for="c-'+c.id+'"><input type="checkbox" id="c-'+c.id+'" data-cond="'+c.id+'"'+(f.conditions.indexOf(c.id)>-1?" checked":"")+'><span>'+esc(c.t)+'</span></label>'}).join("")+'</div><p class="muted">Kosongkan bila tidak ada yang sesuai.</p></div>';
+  h+='<div class="card"><label class="f" for="f-cp">Keluhan utama (opsional)<textarea id="f-cp" data-bind="complaint" placeholder="Contoh: pegal di leher dan bahu">'+esc(f.complaint)+'</textarea></label></div>';
+  h+='<button class="btn full" data-act="scr-run">Lihat hasil skrining</button>';
+  return h;
+}
+function validateForm(f){
+  var e={};
+  if(f.patientName.trim().length<2)e.patientName="Isi nama penerima layanan.";
+  var a=+f.age;if(!a||a<1||a>110)e.age="Isi usia dalam tahun.";
+  if(!f.gender)e.gender="Pilih jenis kelamin.";
+  if(!f.bpHist)e.bpHist="Pilih salah satu. Jika ragu, pilih belum pernah cek.";
+  return e;
+}
+function makeScreening(f,wa){
+  var sc={id:uid("s"),at:Date.now(),wa:normWA(wa),name:f.patientName.trim(),age:+f.age,gender:f.gender,bpHist:f.bpHist,conditions:f.conditions.slice(),complaint:(f.complaint||"").trim()};
+  Object.assign(sc,evaluate(sc));S.screenings.push(sc);save();return sc;
+}
+function viewSolo(){
+  var f=V.solo,h='<div class="pagehead"><div class="between"><button class="btn ghost small" data-act="solo-close">Kembali</button><span class="muted">Skrining mandiri</span></div><h1>Skrining kesehatan mandiri</h1></div>';
+  if(f.screen){h+='<div class="card">'+screeningBlock(f.screen)+'</div>'+(f.screen.result!=="ditunda"?'<button class="btn full" data-act="book">Lanjut pesan bekam</button>':'<p class="card">Konsultasikan kondisi Anda dengan dokter atau tenaga kesehatan sebelum memesan.</p>')+'<button class="btn ghost full" data-act="solo-close">Selesai</button>';return h}
+  if(!validWA(S.profile.wa)){var e=f.errors||{};h+='<div class="card"><label class="f" for="s-wa">Nomor WhatsApp<input id="s-wa" type="tel" inputmode="tel" data-bind="wa" value="'+esc(f.wa||"")+'" placeholder="08xxxxxxxxxx"></label>'+(e.wa?'<span class="err">'+e.wa+'</span>':"")+'<p class="muted">Dipakai untuk menyimpan riwayat skrining Anda.</p></div>'}
+  return h+screeningForm(f,1);
+}
+
+/* ---------- alur pemesanan ---------- */
+function stepsBar(n){var s="";for(var i=1;i<=5;i++)s+='<i class="'+(i<=n?"on":"")+'"></i>';return '<div class="steps" aria-hidden="true">'+s+'</div>'}
+var STEP_T=["","Pilih layanan","Pilih jadwal","Lokasi, terapis, dan data pemesan","Skrining mandiri","Periksa dan kirim pesanan"];
+function viewBooking(){
+  var b=V.bk,e=b.errors||{},h='<div class="pagehead"><div class="between"><button class="btn ghost small" data-act="bk-back">'+(b.step===1?"Batal":"Kembali")+'</button><span class="muted">Langkah '+b.step+' dari 5</span></div>'+stepsBar(b.step)+'<h1>'+STEP_T[b.step]+'</h1></div>';
+  if(b.step===1){
+    h+=SERVICES.map(function(s){return '<button class="svc'+(b.service===s.id?" sel":"")+'" data-act="bk-svc" data-v="'+s.id+'" aria-pressed="'+(b.service===s.id)+'"><div class="between" style="width:100%"><h3>'+esc(s.name)+'</h3><span class="price">'+rp(s.price)+'</span></div><span class="muted">'+esc(s.desc)+'</span></button>'}).join("");
+    h+='<p class="note">Harga sudah termasuk transport dalam radius ±10 km dan alat sekali pakai. Harga di prototipe masih contoh.</p><button class="btn full" data-act="bk-next"'+(b.service?"":" disabled")+'>Lanjut</button>';
+  }
+  if(b.step===2){
+    var days="",now=new Date();
+    for(var i=0;i<14;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=ymd(d),p=fmtShort.formatToParts(d);
+      var wd=(p.filter(function(x){return x.type==="weekday"})[0]||{}).value||"",mo=(p.filter(function(x){return x.type==="month"})[0]||{}).value||"";
+      days+='<button class="chip'+(b.date===k?" sel":"")+'" data-act="bk-date" data-v="'+k+'" aria-pressed="'+(b.date===k)+'"><small>'+esc(i===0?"Hari ini":wd)+'</small><b>'+d.getDate()+'</b><small>'+esc(mo)+'</small></button>'}
+    h+='<div class="card"><h3>Tanggal</h3><div class="chips">'+days+'</div></div>';
+    var times=TIMES.map(function(t){var past=b.date&&parseDT(b.date,t).getTime()<Date.now()+2*3600e3;return '<button class="chip'+(b.time===t?" sel":"")+'" data-act="bk-time" data-v="'+t+'"'+(past||!b.date?" disabled":"")+' aria-pressed="'+(b.time===t)+'"><b>'+t+'</b><small>WIB</small></button>'}).join("");
+    h+='<div class="card"><h3>Jam kunjungan</h3>'+(b.date?"":'<p class="muted">Pilih tanggal dulu.</p>')+'<div class="times">'+times+'</div></div><button class="btn full" data-act="bk-next"'+(b.date&&b.time?"":" disabled")+'>Lanjut</button>';
+  }
+  if(b.step===3){
+    h+='<div class="card"><h3>Lokasi layanan</h3>'+opt("bk-loc","rumah",b.locType==="rumah","Kunjungan ke rumah","Terapis datang ke alamat Anda")+opt("bk-loc","fania",b.locType==="fania","Datang ke tempat praktik",FANIA);
+    if(b.locType==="rumah"){
+      h+='<label class="f" for="f-addr">Alamat lengkap<textarea id="f-addr" data-bind="address" placeholder="Nama jalan, nomor rumah, RT/RW, patokan">'+esc(b.address)+'</textarea></label>'+(e.address?'<span class="err">'+e.address+'</span>':"");
+      h+='<label class="f" for="f-kec">Kecamatan (Kota Jambi)<select id="f-kec" data-bind="kecamatan"><option value="">Pilih kecamatan</option>'+KEC.map(function(k){return '<option'+(b.kecamatan===k?" selected":"")+'>'+k+'</option>'}).join("")+'</select></label>'+(e.kecamatan?'<span class="err">'+e.kecamatan+'</span>':"");
+    }
+    h+='</div><div class="card"><h3>Pilihan terapis</h3>'+opt("bk-ther","wanita",b.therapistPref==="wanita","Terapis perempuan","")+opt("bk-ther","pria",b.therapistPref==="pria","Terapis laki-laki","")+opt("bk-ther","bebas",b.therapistPref==="bebas","Siapa saja","Disesuaikan dengan jenis kelamin pasien")+
+      '<h3 style="margin-top:6px">Pilih terapis tertentu (opsional)</h3>'+THERAPISTS.filter(function(t){return b.therapistPref==="bebas"||t.g===b.therapistPref}).map(function(t){var sel=b.therapistPick===t.id;
+        return '<button class="opt'+(sel?" sel":"")+'" data-act="bk-pick" data-v="'+t.id+'" aria-pressed="'+sel+'">'+therAvatar(t,"sm")+'<span style="flex:1"><b>'+esc(t.n)+'</b><br>'+ratingLine(t.id)+'</span></button>'}).join("")+
+      '<p class="muted">Bila terapis pilihan berhalangan, admin menawarkan terapis lain sebelum mengonfirmasi.</p></div>';
+    h+='<div class="card"><h3>Data pemesan</h3><label class="f" for="f-name">Nama pemesan<input id="f-name" type="text" data-bind="bookerName" value="'+esc(b.bookerName)+'" autocomplete="name"></label>'+(e.bookerName?'<span class="err">'+e.bookerName+'</span>':"")+
+      '<label class="f" for="f-wa">Nomor WhatsApp<input id="f-wa" type="tel" inputmode="tel" data-bind="wa" value="'+esc(b.wa)+'" placeholder="08xxxxxxxxxx" autocomplete="tel"></label>'+(e.wa?'<span class="err">'+e.wa+'</span>':"")+'<p class="muted">Dipakai untuk konfirmasi dan pengingat jadwal.</p></div><button class="btn full" data-act="bk-next">Lanjut ke skrining</button>';
+  }
+  if(b.step===4){
+    if(b.screen){
+      h+='<div class="card">'+screeningBlock(b.screen)+'</div>';
+      if(b.screen.result==="ditunda")h+='<div class="card"><p>Pesanan belum bisa dilanjutkan. Silakan konsultasikan kondisi Anda dengan dokter atau tenaga kesehatan terlebih dahulu. Hasil skrining tersimpan di menu Kesehatan.</p><button class="btn ghost full" data-act="scr-edit">Ubah jawaban</button><button class="btn navy full" data-act="bk-cancel">Kembali ke beranda</button></div>';
+      else h+='<button class="btn ghost full" data-act="scr-edit">Ubah jawaban</button><button class="btn full" data-act="bk-next">Lanjut</button>';
+    }else h+=screeningForm(b,svc(b.service).people);
+  }
+  if(b.step===5){
+    var s=svc(b.service);
+    h+='<div class="card"><dl class="kv"><dt>Layanan</dt><dd>'+esc(s.name)+'</dd><dt>Jadwal</dt><dd>'+esc(dayLabel(b.date))+', '+esc(b.time)+' WIB</dd><dt>Lokasi</dt><dd>'+esc(b.locType==="fania"?FANIA:(b.address+", Kec. "+b.kecamatan))+'</dd>'+
+      '<dt>Terapis</dt><dd>'+esc(b.therapistPick?therById(b.therapistPick).n:prefLabel(b.therapistPref))+'</dd><dt>Penerima</dt><dd>'+esc(b.screen.name)+'</dd><dt>Pemesan</dt><dd>'+esc(b.bookerName)+' · '+esc(normWA(b.wa))+'</dd><dt>Skrining</dt><dd>'+pill("r-"+b.screen.result,RESULT_LABEL[b.screen.result])+'</dd></dl>'+
+      '<div class="between" style="border-top:1px solid var(--line);padding-top:10px"><b>Total</b><b class="price" style="font-size:18px">'+rp(s.price)+'</b></div><p class="muted">Bayar tunai atau transfer setelah layanan selesai.</p></div>';
+    h+='<div class="card"><label class="check" for="f-rem" style="border:0;padding:0"><input id="f-rem" type="checkbox" data-bind="reminder"'+(b.reminder?" checked":"")+'><span><b>Kirim pengingat jadwal lewat WhatsApp</b><br><span class="muted">H-1 dan 2 jam sebelum kunjungan</span></span></label></div><button class="btn full" data-act="bk-submit">Kirim pesanan</button>';
+  }
+  return h;
+}
+function opt(act,v,sel,title,sub){return '<button class="opt'+(sel?" sel":"")+'" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+sel+'"><span style="flex:1"><b>'+esc(title)+'</b>'+(sub?'<br><span class="muted">'+esc(sub)+'</span>':"")+'</span></button>'}
+function prefLabel(p){return p==="wanita"?"Perempuan":p==="pria"?"Laki-laki":"Siapa saja"}
+function validateStep3(b){var e={};
+  if(b.locType==="rumah"){if(b.address.trim().length<8)e.address="Tulis alamat lengkap agar terapis mudah menemukan rumah Anda.";if(!b.kecamatan)e.kecamatan="Pilih kecamatan."}
+  if(b.bookerName.trim().length<2)e.bookerName="Isi nama pemesan.";if(!validWA(b.wa))e.wa="Nomor WhatsApp diawali 08 dan berisi 10–14 angka.";return e}
+
+/* ---------- pesanan ---------- */
+function myOrders(){var wa=normWA(S.profile.wa);return S.orders.filter(function(o){return !wa||o.wa===wa}).sort(function(a,b){return b.createdAt-a.createdAt})}
+function viewOrders(){
+  var list=myOrders(),h='<div class="pagehead"><h1>Pesanan saya</h1></div>';
+  if(!list.length)return h+'<div class="card empty"><p>Belum ada pesanan. Pesanan yang Anda buat akan muncul di sini lengkap dengan statusnya.</p><button class="btn" data-act="book">Buat pesanan pertama</button></div>';
+  var act=list.filter(function(o){return o.status==="menunggu"||o.status==="dikonfirmasi"}),done=list.filter(function(o){return o.status==="selesai"||o.status==="dibatalkan"});
+  function card(o){return '<button class="svc" data-act="order" data-id="'+o.id+'"><div class="between" style="width:100%"><h3>'+esc(svc(o.service).name)+'</h3>'+pill("s-"+o.status,STATUS_LABEL[o.status])+'</div><span class="muted">'+esc(o.code)+' · '+esc(dayLabel(o.date))+', '+esc(o.time)+' WIB</span><span class="muted">'+esc(o.patient.name)+' · '+esc(o.locType==="fania"?"Di tempat praktik":"Kunjungan rumah")+'</span></button>'}
+  h+='<h2>Aktif</h2>'+(act.length?act.map(card).join(""):'<p class="muted">Tidak ada pesanan aktif.</p>');
+  h+='<h2>Riwayat</h2>'+(done.length?done.map(card).join(""):'<p class="muted">Belum ada pesanan yang selesai.</p>');
+  return h;
+}
+function checkForOrder(id){for(var i=0;i<S.checks.length;i++)if(S.checks[i].orderId===id)return S.checks[i];return null}
+function orderSheet(id,admin){
+  var o=byId(S.orders,id);if(!o)return;
+  var steps=["menunggu","dikonfirmasi","selesai"],idx=steps.indexOf(o.status);
+  var tl=o.status==="dibatalkan"?o.history.map(function(x){return '<div class="done"><b>'+esc(STATUS_LABEL[x.status])+'</b> · <span class="muted">'+esc(stamp(x.at))+'</span></div>'}).join("")
+    :steps.map(function(s,i){var hx=o.history.filter(function(x){return x.status===s})[0];return '<div class="'+(i<=idx?"done":"")+'"><b>'+esc(STATUS_LABEL[s])+'</b>'+(hx?' · <span class="muted">'+esc(stamp(hx.at))+'</span>':"")+'</div>'}).join("");
+  var sc=byId(S.screenings,o.screeningId),ck=checkForOrder(o.id);
+  var h='<div class="between"><h2>'+esc(o.code)+'</h2>'+pill("s-"+o.status,STATUS_LABEL[o.status])+'</div>'+
+    '<div class="card"><dl class="kv"><dt>Layanan</dt><dd>'+esc(svc(o.service).name)+'</dd><dt>Jadwal</dt><dd>'+esc(dayLabel(o.date))+', '+esc(o.time)+' WIB</dd><dt>Lokasi</dt><dd>'+esc(locText(o))+'</dd>'+
+    '<dt>Penerima</dt><dd>'+esc(o.patient.name)+' ('+esc(o.patient.age)+' th)</dd><dt>Pemesan</dt><dd>'+esc(o.bookerName)+' · '+esc(o.wa)+'</dd><dt>Terapis</dt><dd>'+esc(o.therapist||(o.therapistReq?"Permintaan: "+therById(o.therapistReq).n:"Preferensi: "+prefLabel(o.therapistPref)))+'</dd><dt>Total</dt><dd class="price">'+rp(svc(o.service).price)+'</dd></dl></div>'+
+    '<div class="card"><h3>Status</h3><div class="timeline">'+tl+'</div></div>';
+  var ot=therByName(o.therapist);if(ot&&!admin)h+=therCard(ot);
+  if(sc)h+='<div class="card"><div class="between"><h3>Skrining mandiri</h3>'+pill("r-"+sc.result,RESULT_LABEL[sc.result])+'</div><button class="btn ghost small" data-act="scr-view" data-id="'+sc.id+'">Lihat jawaban skrining</button></div>';
+  if(ck)h+='<div class="card"><h3>Pemeriksaan sebelum tindakan</h3>'+checkBlock(ck)+'</div>';
+  if(o.reminder&&o.status!=="dibatalkan"&&o.status!=="selesai"){
+    var rs=reminderTimes(o),now=Date.now();
+    h+='<div class="card"><h3>Pengingat WhatsApp</h3>'+rs.map(function(r){return '<div class="between"><span>'+esc(r.label)+' · '+esc(stamp(r.at))+'</span><span class="muted">'+(r.at<now?"Terkirim":"Terjadwal")+'</span></div>'}).join("")+
+      '<p class="muted">Pratinjau pesan ke '+esc(o.wa)+':</p><div class="wa">'+esc(waText(o))+'<small>BekamGo · otomatis</small></div></div>';
+  }
+  if(admin){
+    if(o.status==="menunggu"){
+      var opts=THERAPISTS.filter(function(t){return o.therapistPref==="bebas"||t.g===o.therapistPref}).map(function(t){return '<option value="'+esc(t.n)+'"'+(o.therapistReq===t.id?" selected":"")+'>'+esc(t.n)+(o.therapistReq===t.id?" (diminta pelanggan)":"")+'</option>'}).join("");
+      h+='<div class="card"><label class="f" for="f-ther">Tugaskan terapis (contoh)<select id="f-ther">'+opts+'</select></label><button class="btn full" data-act="adm-confirm" data-id="'+o.id+'">Konfirmasi pesanan</button><button class="btn danger full" data-act="adm-cancel" data-id="'+o.id+'">Tolak pesanan</button></div>';
+    }else if(o.status==="dikonfirmasi"&&!ck){
+      var prev=checksFor(o.wa).filter(function(c){return c.name===o.patient.name})[0];
+      h+='<div class="card"><h3>Catat pemeriksaan sebelum tindakan</h3><p class="muted">Diisi terapis di lokasi setelah mengukur pasien.'+(prev?' Pemeriksaan terakhir: '+esc(prev.sys+"/"+prev.dia)+' mmHg pada '+esc(dateOnly(prev.at))+'.':"")+'</p>'+
+        '<div class="grid2"><label class="f" for="k-sys">Sistolik (mmHg)<input id="k-sys" type="number" inputmode="numeric"></label><label class="f" for="k-dia">Diastolik (mmHg)<input id="k-dia" type="number" inputmode="numeric"></label>'+
+        '<label class="f" for="k-pulse">Nadi (x/menit)<input id="k-pulse" type="number" inputmode="numeric"></label><label class="f" for="k-temp">Suhu (°C)<input id="k-temp" type="text" inputmode="decimal" placeholder="36,5"></label></div>'+
+        '<label class="f" for="k-sugar">Gula darah sewaktu, mg/dL (opsional)<input id="k-sugar" type="number" inputmode="numeric"></label>'+
+        '<div class="radios" role="radiogroup" aria-label="Keputusan"><label class="check" for="k-d1"><input type="radio" name="kdec" id="k-d1" value="lanjut" checked><span>Layak, lanjut tindakan</span></label><label class="check" for="k-d2"><input type="radio" name="kdec" id="k-d2" value="ditunda"><span>Ditunda, tidak aman hari ini</span></label></div>'+
+        '<label class="f" for="k-note">Catatan terapis<textarea id="k-note" placeholder="Contoh: titik bekam di punggung atas, kondisi baik"></textarea></label><span class="err" id="k-err"></span>'+
+        '<button class="btn full" data-act="chk-save" data-id="'+o.id+'">Simpan pemeriksaan</button></div>';
+    }else if(o.status==="dikonfirmasi"&&ck){
+      h+='<div class="card">'+(ck.decision==="lanjut"?'<button class="btn full" data-act="adm-done" data-id="'+o.id+'">Tandai layanan selesai</button>':'<button class="btn danger full" data-act="adm-cancel" data-id="'+o.id+'">Batalkan karena ditunda</button>')+'</div>';
+    }
+  }else{
+    if(o.status==="menunggu"||o.status==="dikonfirmasi")h+='<button class="btn danger full" data-act="cancel-ask" data-id="'+o.id+'">Batalkan pesanan</button>';
+    if(o.status!=="menunggu")h+='<button class="btn ghost full" data-act="cmp-new" data-id="'+o.id+'">Laporkan masalah pada pesanan ini</button>';
+    if(o.status==="selesai"){
+      var rv=reviewForOrder(o.id);
+      h+=rv?'<h3>Ulasan Anda</h3>'+reviewItem(rv):'<button class="btn navy full" data-act="rev-form" data-id="'+o.id+'">Beri bintang &amp; komentar'+(o.therapist?' untuk '+esc(o.therapist):"")+'</button>';
+      h+='<button class="btn full" data-act="reorder" data-id="'+o.id+'">Pesan lagi</button>';
+    }
+  }
+  h+='<button class="btn ghost full" data-act="close">Tutup</button>';
+  openSheet(h);
+}
+
+/* ---------- kesehatan ---------- */
+function viewHealth(){
+  var wa=S.profile.wa,h='<div class="pagehead"><h1>Riwayat kesehatan</h1><p class="muted">Pemeriksaan terapis di setiap kunjungan dan skrining mandiri Anda.</p></div>';
+  if(!wa)return h+'<div class="card empty"><p>Isi nomor WhatsApp di Profil, isi skrining mandiri, atau buat pesanan agar riwayat kesehatan Anda tampil di sini.</p><div class="row" style="justify-content:center"><button class="btn" data-act="solo">Isi skrining mandiri</button><button class="btn ghost" data-act="demo-user">Lihat contoh</button></div></div>';
+  var ch=checksFor(wa),sc=screeningsFor(wa);
+  h+=bpChart(ch);
+  if(!ch.length&&!sc.length)return h+'<div class="card empty"><p>Belum ada catatan untuk nomor '+esc(wa)+'.</p><button class="btn" data-act="solo">Isi skrining mandiri</button></div>';
+  h+=healthTimeline(wa);
+  h+='<button class="btn ghost full" data-act="solo">Isi skrining mandiri baru</button>';
+  return h;
+}
+
+/* ---------- profil ---------- */
+function viewProfile(){
+  var p=S.profile,ini=(p.name||"?").trim().charAt(0).toUpperCase();
+  var h='<div class="pagehead"><h1>Profil</h1></div><div class="card"><div class="idcard"><span class="avatar" aria-hidden="true">'+esc(ini)+'</span><div><h2>'+esc(p.name||"Belum diisi")+'</h2><p class="muted">'+esc(p.wa||"Nomor WhatsApp belum diisi")+'</p>'+(p.birth?'<p class="muted">'+esc(ageFrom(p.birth))+' tahun · '+(p.gender==="wanita"?"Perempuan":p.gender==="pria"?"Laki-laki":"")+'</p>':"")+'</div></div></div>';
+  if(p.wa){var c=latestCheck(),n=checksFor(p.wa).length,s=screeningsFor(p.wa).length,done=myOrders().filter(function(o){return o.status==="selesai"}).length;
+    h+='<div class="grid2"><div class="stat"><b>'+done+'</b><span>Layanan selesai</span></div><div class="stat"><b>'+(n+s)+'</b><span>Catatan kesehatan</span></div></div>';
+    h+='<div class="card"><div class="between"><h2>Riwayat kesehatan</h2><button class="btn ghost small" data-act="tab" data-v="kesehatan">Semua</button></div>'+(c?'<p class="muted">Tensi terakhir '+esc(c.sys+"/"+c.dia)+' mmHg ('+esc(bpCat(c.sys,c.dia).t.toLowerCase())+') pada '+esc(dateOnly(c.at))+'</p>':"")+
+      ((n+s)?healthTimeline(p.wa,4):'<p class="muted">Belum ada catatan kesehatan.</p>')+'</div>';}
+  h+='<details class="card"><summary><b>Ubah data diri</b></summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px"><label class="f" for="p-name">Nama<input id="p-name" type="text" value="'+esc(p.name)+'"></label>'+
+    '<label class="f" for="p-wa">Nomor WhatsApp<input id="p-wa" type="tel" inputmode="tel" value="'+esc(p.wa)+'" placeholder="08xxxxxxxxxx"></label>'+
+    '<div class="grid2"><label class="f" for="p-birth">Tanggal lahir<input id="p-birth" type="date" value="'+esc(p.birth)+'"></label><label class="f" for="p-g">Jenis kelamin<select id="p-g"><option value="">Pilih</option><option value="pria"'+(p.gender==="pria"?" selected":"")+'>Laki-laki</option><option value="wanita"'+(p.gender==="wanita"?" selected":"")+'>Perempuan</option></select></label></div>'+
+    '<button class="btn full" data-act="profile-save">Simpan profil</button></div></details>';
+  h+='<div class="card"><h3>Untuk tim BekamGo</h3><p class="muted">Panel admin dan terapis: pesanan masuk, pencatatan pemeriksaan, dan status layanan.</p><button class="btn navy full" data-act="adm-login">Masuk mode admin</button></div>'+
+    '<div class="card"><h3>Data prototipe</h3><p class="muted">Hapus semua data di perangkat ini, misalnya sebelum responden berikutnya mencoba.</p><button class="btn danger full" data-act="reset-ask">Hapus data di perangkat ini</button></div>';
+  return h;
+}
+
+/* ---------- admin ---------- */
+function viewAdminExit(){return '<div class="pagehead"><h1>Pengaturan admin</h1></div>'+adminTherapistPhotos()+'<div class="card"><p>Anda sedang di panel admin. Keluar untuk kembali ke tampilan konsumen.</p><button class="btn navy full" data-act="adm-exit">Keluar dari mode admin</button></div>'}
+function viewAdmin(){
+  var c={menunggu:0,dikonfirmasi:0,selesai:0,dibatalkan:0};S.orders.forEach(function(o){c[o.status]++});
+  var h='<div class="pagehead"><h1>Pesanan masuk</h1><p class="muted">Konfirmasi jadwal, catat pemeriksaan, dan tandai layanan selesai.</p></div><div class="grid2"><div class="stat"><b>'+c.menunggu+'</b><span>Menunggu konfirmasi</span></div><div class="stat"><b>'+c.dikonfirmasi+'</b><span>Dikonfirmasi</span></div><div class="stat"><b>'+c.selesai+'</b><span>Selesai</span></div><div class="stat"><b>'+c.dibatalkan+'</b><span>Dibatalkan</span></div></div>';
+  var f=V.admFilter;
+  h+='<div class="seg" role="group" aria-label="Saring status">'+["menunggu","dikonfirmasi","selesai","dibatalkan","semua"].map(function(s){return '<button data-act="adm-filter" data-v="'+s+'" class="'+(f===s?"on":"")+'">'+(s==="semua"?"Semua":STATUS_LABEL[s].replace(" konfirmasi",""))+'</button>'}).join("")+'</div>';
+  var list=S.orders.filter(function(o){return f==="semua"||o.status===f}).sort(function(a,b){return parseDT(a.date,a.time)-parseDT(b.date,b.time)});
+  if(!S.orders.length)return h+'<div class="card empty"><p>Belum ada pesanan di perangkat ini. Pesanan yang dibuat dari tampilan konsumen akan muncul di sini.</p><button class="btn ghost" data-act="seed">Muat 3 pesanan contoh</button></div>';
+  if(!list.length)return h+'<p class="muted">Tidak ada pesanan dengan status ini.</p>';
+  return h+list.map(function(o){var sc=byId(S.screenings,o.screeningId),ck=checkForOrder(o.id);return '<button class="svc" data-act="adm-order" data-id="'+o.id+'"><div class="between" style="width:100%"><h3>'+esc(o.patient.name)+'</h3>'+pill("s-"+o.status,STATUS_LABEL[o.status])+'</div>'+
+    '<span class="muted">'+esc(svc(o.service).name)+' · '+esc(dayLabel(o.date))+', '+esc(o.time)+'</span><span class="muted">'+esc(o.locType==="fania"?"Di tempat praktik":"Kec. "+o.kecamatan)+' · Terapis '+esc(o.therapist||prefLabel(o.therapistPref).toLowerCase())+'</span>'+
+    '<span class="row">'+(sc?pill("r-"+sc.result,RESULT_LABEL[sc.result]):"")+(ck?pill(ck.decision==="lanjut"?"r-lolos":"r-ditunda","Diperiksa "+ck.sys+"/"+ck.dia):"")+'</span></button>'}).join("");
+}
+function viewPatients(){
+  var map={};S.screenings.concat(S.checks).forEach(function(s){(map[s.wa]=map[s.wa]||{name:s.name,last:0}).last=Math.max(map[s.wa].last,s.at)});
+  var keys=Object.keys(map),h='<div class="pagehead"><h1>Riwayat kesehatan pasien</h1><p class="muted">Lihat pemeriksaan dan skrining sebelumnya sebelum berangkat.</p></div>';
+  if(!keys.length)return h+'<div class="card empty"><p>Belum ada data kesehatan di perangkat ini.</p></div>';
+  keys.sort(function(a,b){return map[b].last-map[a].last});
+  return h+keys.map(function(k){return '<div class="card"><div class="between"><h3>'+esc(map[k].name)+'</h3><span class="muted">'+esc(k)+'</span></div>'+bpChartSmall(k)+healthTimeline(k,5)+'</div>'}).join("");
+}
+function bpChartSmall(wa){var l=checksFor(wa);return l.length>1?bpChart(l).replace('<div class="card">','<div>'):""}
+function setStatus(o,st,extra){o.status=st;o.history.push({status:st,at:Date.now()});if(extra)Object.assign(o,extra)}
+
+/* ---------- data contoh ---------- */
+function addSampleOrder(x,status,daysOff,check){
+  var base=new Date(),d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+daysOff),at=Math.min(d.getTime()-3600e3*2,Date.now()-3600e3);
+  var sc={id:uid("s"),at:at,wa:x.wa,name:x.n,age:x.age,gender:x.g,bpHist:x.bph,conditions:x.cond||[],complaint:x.cp||""};Object.assign(sc,evaluate(sc));S.screenings.push(sc);
+  S.seq++;var o={id:uid("o"),code:"BG-"+String(S.seq).padStart(4,"0"),createdAt:at,service:x.svc,date:ymd(d),time:x.t,locType:"rumah",address:"Alamat contoh",kecamatan:x.kec,therapistPref:x.pref,therapist:status==="menunggu"?"":x.ther,
+    bookerName:x.n,wa:x.wa,patient:{name:x.n,age:x.age,gender:x.g},screeningId:sc.id,reminder:true,status:status,history:[{status:"menunggu",at:at}],sample:true};
+  if(status!=="menunggu")o.history.push({status:"dikonfirmasi",at:at+600e3});
+  if(status==="selesai")o.history.push({status:"selesai",at:parseDT(o.date,o.time).getTime()+3600e3});
+  S.orders.push(o);
+  if(check)S.checks.push(Object.assign({id:uid("k"),at:parseDT(o.date,o.time).getTime()+600e3,wa:x.wa,orderId:o.id,name:x.n,therapist:x.ther,service:svc(x.svc).name,decision:"lanjut",note:""},check));
+  return o;
+}
+function seed(){
+  addSampleOrder({n:"Budi (contoh)",age:41,g:"pria",wa:"081200000001",svc:"sunnah",t:"19:00",kec:"Telanaipura",pref:"pria",bph:"normal"},"menunggu",1);
+  addSampleOrder({n:"Rina (contoh)",age:34,g:"wanita",wa:"081200000002",svc:"keluarga",t:"10:00",kec:"Kota Baru",pref:"wanita",bph:"tidaktahu",cond:["haid"]},"menunggu",2);
+  addSampleOrder({n:"Hj. Aminah (contoh)",age:67,g:"wanita",wa:"081200000003",svc:"kering",t:"08:00",kec:"Jelutung",pref:"wanita",bph:"tinggi",cond:["obat"],ther:"Terapis Nurul"},"dikonfirmasi",1);
+  S.complaints.push({id:uid("c"),code:"ADU-"+String(++S.cseq).padStart(4,"0"),at:Date.now()-5400e3,wa:"081200000003",name:"Hj. Aminah (contoh)",cat:"jadwal",urgent:false,orderId:"",therapist:"Terapis Nurul",text:"Contoh aduan: terapis datang 40 menit terlambat tanpa kabar.",anon:false,callback:true,status:"diterima",history:[{status:"diterima",at:Date.now()-5400e3,note:"Tim akan menanggapi paling lambat 1×24 jam."}]});
+  save();toast("3 pesanan dan 1 aduan contoh dimuat");render();
+}
+function demoSheet(){
+  var p=S.profile,age=p.birth?ageFrom(p.birth):"";
+  openSheet('<h2>Coba dengan data contoh</h2><p class="muted">Data contoh dibuat atas nama Anda, supaya terasa seperti aplikasi milik sendiri. Isinya empat kunjungan selama tiga bulan terakhir dan satu jadwal mendatang.</p>'+
+    '<div class="card"><label class="f" for="d-name">Nama Anda<input id="d-name" type="text" value="'+esc(p.name)+'" autocomplete="name" placeholder="Contoh: Siti Aminah"></label>'+
+    '<div class="grid2"><label class="f" for="d-age">Usia (tahun)<input id="d-age" type="number" inputmode="numeric" min="12" max="100" value="'+esc(age)+'" placeholder="35"></label>'+
+    '<label class="f" for="d-g">Jenis kelamin<select id="d-g"><option value="">Pilih</option><option value="pria"'+(p.gender==="pria"?" selected":"")+'>Laki-laki</option><option value="wanita"'+(p.gender==="wanita"?" selected":"")+'>Perempuan</option></select></label></div>'+
+    '<label class="f" for="d-wa">Nomor WhatsApp (opsional)<input id="d-wa" type="tel" inputmode="tel" value="'+esc(p.wa)+'" placeholder="08xxxxxxxxxx"></label><span class="err" id="d-err"></span>'+
+    '<p class="muted">Terapis contoh disesuaikan dengan jenis kelamin Anda. Semua data bisa dihapus lewat Profil.</p></div>'+
+    '<button class="btn full" data-act="demo-go">Muat data contoh</button><button class="btn ghost full" data-act="close">Batal</button>');
+}
+function demoUser(name,age,g,wa){
+  var fem=g==="wanita";
+  var x={n:name,age:age,g:g,wa:wa,svc:fem?"kering":"sunnah",t:fem?"10:00":"19:00",kec:"Telanaipura",pref:g,bph:"normal",ther:fem?"Terapis Nurul":"Terapis Ahmad",cp:"Pegal leher dan bahu"};
+  S.profile.name=name;S.profile.wa=wa;S.profile.gender=g;
+  [[-84,{sys:138,dia:88,pulse:84,temp:36.7,sugar:""}],[-56,{sys:134,dia:86,pulse:80,temp:36.5,sugar:""}],[-28,{sys:130,dia:84,pulse:78,temp:36.6,sugar:"112"}],[-2,{sys:126,dia:82,pulse:76,temp:36.5,sugar:""}]].forEach(function(r){addSampleOrder(x,"selesai",r[0],r[1])});
+  addSampleOrder(x,"dikonfirmasi",3);
+  save();closeSheet();V.tab="home";render();toTop();toast("Data contoh atas nama "+name.split(" ")[0]+" dimuat. Hapus lewat Profil bila perlu.");
+}
+
+/* ---------- terapis bersertifikat ---------- */
+function therById(id){for(var i=0;i<THERAPISTS.length;i++)if(THERAPISTS[i].id===id)return THERAPISTS[i];return null}
+function therByName(n){for(var i=0;i<THERAPISTS.length;i++)if(THERAPISTS[i].n===n)return THERAPISTS[i];return null}
+function reviewsFor(id){
+  var day=24*3600e3,now=Date.now();
+  var sample=SAMPLE_REVIEWS.filter(function(r){return r.t===id}).map(function(r){return {at:now-r.d*day,rating:r.r,name:r.name,text:r.text,sample:true}});
+  return S.reviews.filter(function(r){return r.therapist===id}).concat(sample).sort(function(a,b){return b.at-a.at});
+}
+function ratingOf(id){var l=reviewsFor(id);if(!l.length)return {avg:0,n:0};var s=0;l.forEach(function(r){s+=r.rating});return {avg:s/l.length,n:l.length}}
+function starRow(v,size){var h='<span class="starrow" role="img" aria-label="'+dec1(v.toFixed(1))+' dari 5 bintang"'+(size?' style="font-size:'+size+'px"':"")+'>';for(var i=1;i<=5;i++)h+='<span class="'+(v>=i-0.25?"on":"")+'">★</span>';return h+'</span>'}
+function ratingLine(id){var r=ratingOf(id);return r.n?starRow(r.avg)+' <b>'+dec1(r.avg.toFixed(1))+'</b> <span class="muted">('+r.n+' ulasan)</span>':'<span class="muted">Belum ada ulasan</span>'}
+function initials(n){return n.replace(/^Terapis\s+/,"").charAt(0).toUpperCase()}
+function therCard(t,act){
+  return '<button class="hrow" data-act="'+(act||"ther-view")+'" data-id="'+t.id+'">'+therAvatar(t,"sm")+'<span class="grow"><b>'+esc(t.n)+'</b><span class="badges">'+therBadges(t)+'</span>'+
+    '<span>'+ratingLine(t.id)+'</span><span class="muted">'+(t.g==="wanita"?"Perempuan":"Laki-laki")+' · '+t.exp+' th pengalaman · '+t.jobs+' layanan</span></span></button>';
+}
+function viewTherapists(){
+  var f=V.therFilter||"semua";
+  var h='<div class="pagehead"><h1>Terapis bersertifikat</h1><p class="muted">Kenali terapis BekamGo sebelum memesan: sertifikat, pengalaman, dan ulasan pelanggan.</p></div>';
+  h+='<div class="seg" role="group" aria-label="Saring terapis">'+[["semua","Semua"],["wanita","Perempuan"],["pria","Laki-laki"]].map(function(x){return '<button data-act="ther-filter" data-v="'+x[0]+'" class="'+(f===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var so=V.therSort||"rating";
+  h+='<label class="f sortsel" for="ther-sort">Urutkan<select id="ther-sort" data-sort="1"><option value="rating"'+(so==="rating"?" selected":"")+'>Rating tertinggi</option><option value="ulasan"'+(so==="ulasan"?" selected":"")+'>Ulasan terbanyak</option><option value="populer"'+(so==="populer"?" selected":"")+'>Paling sering dipesan</option><option value="exp"'+(so==="exp"?" selected":"")+'>Pengalaman terlama</option></select></label>';
+  var list=THERAPISTS.filter(function(t){return f==="semua"||t.g===f}).sort(function(a,b){
+    if(so==="ulasan")return ratingOf(b.id).n-ratingOf(a.id).n;if(so==="populer")return b.jobs-a.jobs;if(so==="exp")return b.exp-a.exp;return ratingOf(b.id).avg-ratingOf(a.id).avg||ratingOf(b.id).n-ratingOf(a.id).n});
+  h+=list.map(function(t){return therCard(t)}).join("");
+  h+='<p class="note">Foto masih ilustrasi dan dapat diganti foto asli lewat panel admin. Profil, nomor izin, jumlah layanan, dan ulasan bertanda "contoh" adalah data contoh prototipe.</p>';
+  return h;
+}
+function myDoneOrdersWith(id){var t=therById(id);return myOrders().filter(function(o){return o.status==="selesai"&&o.therapist===t.n})}
+function reviewForOrder(oid){for(var i=0;i<S.reviews.length;i++)if(S.reviews[i].orderId===oid)return S.reviews[i];return null}
+function therSheet(id){
+  var t=therById(id);if(!t)return;var r=ratingOf(id),revs=reviewsFor(id);
+  var h='<div class="idcard">'+therAvatar(t,"lg")+'<div style="display:flex;flex-direction:column;gap:6px"><h2>'+esc(t.n)+'</h2><p class="badges">'+therBadges(t)+'</p><p>'+ratingLine(id)+'</p></div></div>';
+  h+='<div class="card"><dl class="kv"><dt>Jenis kelamin</dt><dd>'+(t.g==="wanita"?"Perempuan":"Laki-laki")+'</dd><dt>Pengalaman</dt><dd>'+t.exp+' tahun</dd><dt>Layanan selesai</dt><dd>'+t.jobs+' sesi</dd><dt>Keahlian</dt><dd>'+esc(t.skill)+'</dd><dt>Wilayah layanan</dt><dd>'+esc(t.area)+'</dd><dt>Sertifikat</dt><dd>'+esc(t.cert)+'</dd><dt>Nomor izin</dt><dd>'+esc(t.lic)+'</dd></dl></div>';
+  h+='<button class="btn full" data-act="book-ther" data-id="'+t.id+'">Pesan dengan '+esc(t.n)+'</button>';
+  var pend=myDoneOrdersWith(id).filter(function(o){return !reviewForOrder(o.id)});
+  h+='<div class="between"><h3>Ulasan pelanggan</h3>'+(r.n?'<span class="muted">'+r.n+' ulasan</span>':"")+'</div>';
+  if(pend.length)h+='<button class="btn ghost full" data-act="rev-form" data-id="'+pend[0].id+'">Tulis ulasan untuk layanan '+esc(dateOnly(parseDT(pend[0].date,pend[0].time).getTime()))+'</button>';
+  else h+='<p class="muted">Ulasan bisa ditulis setelah Anda dilayani terapis ini, supaya semua ulasan berasal dari pelanggan sungguhan.</p>';
+  h+=revs.length?revs.map(reviewItem).join(""):'<p class="muted">Belum ada ulasan.</p>';
+  h+='<button class="btn ghost full" data-act="close">Tutup</button>';
+  openSheet(h);
+}
+function reviewItem(r){
+  return '<div class="card review"><div class="between"><b>'+esc(r.name)+'</b>'+starRow(r.rating)+'</div>'+(r.text?'<p>'+esc(r.text)+'</p>':"")+
+    '<p class="muted">'+esc(dateOnly(r.at))+' · '+(r.sample?'<span class="tag hi">Ulasan contoh</span>':'<span class="tag">Pelanggan terlayani</span>')+'</p></div>';
+}
+function reviewSheet(oid){
+  var o=byId(S.orders,oid);if(!o)return;var t=therByName(o.therapist);
+  if(!V.rev||V.rev.orderId!==oid)V.rev={orderId:oid,rating:0,text:""};
+  var rv=V.rev;
+  var h='<h2>Nilai layanan '+esc(o.code)+'</h2><p class="muted">'+esc(svc(o.service).name)+' · '+esc(dayLabel(o.date))+(t?' · '+esc(t.n):"")+'</p>'+
+    '<div class="card"><h3>Berapa bintang untuk '+esc(t?t.n:"terapis")+'?</h3><div class="stars" role="group" aria-label="Pilih bintang">'+[1,2,3,4,5].map(function(n){return '<button data-act="rev-star" data-v="'+n+'" class="'+(rv.rating>=n?"on":"")+'" aria-label="'+n+' bintang" aria-pressed="'+(rv.rating===n)+'">★</button>'}).join("")+'</div>'+
+    '<label class="f" for="rv-text">Komentar (opsional)<textarea id="rv-text" maxlength="300" placeholder="Contoh: terapis datang tepat waktu, ramah, dan menjelaskan prosedurnya">'+esc(rv.text)+'</textarea></label><span class="err" id="rv-err"></span>'+
+    '<p class="muted">Komentar tampil di profil terapis dengan nama depan Anda. Untuk masalah serius, gunakan menu Aduan agar ditangani tim.</p></div>'+
+    '<button class="btn full" data-act="rev-save">Kirim penilaian</button><button class="btn ghost full" data-act="close">Batal</button>';
+  openSheet(h);
+}
+
+/* ---------- aduan ---------- */
+var CMP_CATS=[
+  {id:"pelecehan",t:"Pelecehan atau tindakan tidak pantas",urgent:true},
+  {id:"perilaku",t:"Perilaku terapis tidak sopan atau membuat tidak nyaman",urgent:true},
+  {id:"kesehatan",t:"Keluhan kesehatan setelah bekam (luka, pusing, bengkak, tanda infeksi)",urgent:true},
+  {id:"kebersihan",t:"Alat atau prosedur tidak higienis"},
+  {id:"jadwal",t:"Terapis terlambat atau tidak datang"},
+  {id:"biaya",t:"Biaya tidak sesuai kesepakatan"},
+  {id:"lain",t:"Lainnya"}
+];
+var CMP_STATUS={diterima:"Diterima",ditinjau:"Sedang ditinjau",selesai:"Selesai"};
+function cmpCat(id){return byId(CMP_CATS,id)||CMP_CATS[CMP_CATS.length-1]}
+function myComplaints(){var wa=normWA(S.profile.wa);return S.complaints.filter(function(c){return wa&&c.wa===wa}).sort(function(a,b){return b.at-a.at})}
+function emergencyBox(){return '<div class="alert bad"><b>Dalam keadaan darurat</b><span>Jika mengalami kondisi medis darurat atau merasa tidak aman, segera hubungi <b>112</b> (layanan darurat) atau <b>119</b> (ambulans), lalu laporkan ke BekamGo.</span></div>'}
+function viewComplaints(){
+  var h='<div class="pagehead"><h1>Pusat aduan</h1><p class="muted">Laporkan masalah layanan. Setiap aduan dicatat, ditinjau tim, dan statusnya bisa Anda pantau.</p></div>';
+  h+=emergencyBox();
+  h+='<div class="card"><h3>Komitmen keamanan BekamGo</h3><ul class="plain"><li>'+IC.check+'Aduan prioritas tinggi (pelecehan, perilaku tidak pantas, keluhan kesehatan) ditanggapi paling lambat 2 jam</li><li>'+IC.check+'Aduan lain ditanggapi paling lambat 1×24 jam</li><li>'+IC.check+'Identitas pelapor bisa dirahasiakan dari terapis</li><li>'+IC.check+'Terapis yang dilaporkan untuk perilaku tidak pantas dibebastugaskan sementara selama peninjauan</li></ul><p class="muted">Standar waktu di atas adalah contoh kebijakan prototipe.</p></div>';
+  h+='<button class="btn full" data-act="cmp-new">Buat aduan baru</button>';
+  var list=myComplaints();
+  h+='<h2>Aduan saya</h2>';
+  h+=list.length?list.map(function(c){return '<button class="svc" data-act="cmp-view" data-id="'+c.id+'"><div class="between" style="width:100%"><h3>'+esc(c.code)+'</h3>'+pill("c-"+c.status,CMP_STATUS[c.status])+'</div><span class="muted">'+esc(cmpCat(c.cat).t)+'</span><span class="muted">'+esc(stamp(c.at))+(c.urgent?' · <b class="urgent">Prioritas tinggi</b>':"")+'</span></button>'}).join(""):'<p class="muted">Belum ada aduan. Semoga layanan kami selalu membuat Anda nyaman.</p>';
+  return h;
+}
+function newComplaint(orderId){
+  var mine=myOrders(),o=orderId?byId(S.orders,orderId):(mine.filter(function(x){return x.status!=="menunggu"})[0]||null);
+  return {cat:"",orderId:o?o.id:"",text:"",anon:false,callback:true,name:S.profile.name||"",wa:S.profile.wa||"",errors:{}};
+}
+function viewComplaintForm(){
+  var c=V.cmp,e=c.errors||{},mine=myOrders();
+  var h='<div class="pagehead"><div class="between"><button class="btn ghost small" data-act="cmp-close">Kembali</button><span class="muted">Aduan baru</span></div><h1>Ceritakan masalahnya</h1></div>';
+  h+='<div class="card"><h3>Jenis masalah</h3><div class="radios">'+CMP_CATS.map(function(k){return opt("cmp-cat",k.id,c.cat===k.id,k.t,k.urgent?"Prioritas tinggi":"")}).join("")+'</div>'+(e.cat?'<span class="err">'+e.cat+'</span>':"")+'</div>';
+  if(c.cat&&cmpCat(c.cat).urgent)h+=emergencyBox();
+  h+='<div class="card"><label class="f" for="c-order">Pesanan terkait<select id="c-order" data-cbind="orderId"><option value="">Tidak terkait pesanan tertentu</option>'+mine.map(function(o){return '<option value="'+o.id+'"'+(c.orderId===o.id?" selected":"")+'>'+esc(o.code+" · "+svc(o.service).name+" · "+dateOnly(parseDT(o.date,o.time).getTime())+(o.therapist?" · "+o.therapist:""))+'</option>'}).join("")+'</select></label>'+
+    '<label class="f" for="c-text">Kronologi kejadian<textarea id="c-text" data-cbind="text" maxlength="1000" placeholder="Apa yang terjadi, kapan, dan siapa yang terlibat">'+esc(c.text)+'</textarea></label>'+(e.text?'<span class="err">'+e.text+'</span>':"")+'</div>';
+  if(!validWA(S.profile.wa))h+='<div class="card"><label class="f" for="c-name">Nama<input id="c-name" type="text" data-cbind="name" value="'+esc(c.name)+'"></label><label class="f" for="c-wa">Nomor WhatsApp<input id="c-wa" type="tel" inputmode="tel" data-cbind="wa" value="'+esc(c.wa)+'" placeholder="08xxxxxxxxxx"></label>'+(e.wa?'<span class="err">'+e.wa+'</span>':"")+'</div>';
+  h+='<div class="card"><label class="check" for="c-anon"><input id="c-anon" type="checkbox" data-cbind="anon"'+(c.anon?" checked":"")+'><span><b>Rahasiakan identitas saya dari terapis</b><br><span class="muted">Hanya tim pengaduan BekamGo yang melihat nama dan nomor Anda.</span></span></label>'+
+    '<label class="check" for="c-cb"><input id="c-cb" type="checkbox" data-cbind="callback"'+(c.callback?" checked":"")+'><span><b>Hubungi saya lewat WhatsApp</b></span></label></div>';
+  h+='<button class="btn full" data-act="cmp-submit">Kirim aduan</button>';
+  return h;
+}
+function complaintSheet(id,admin){
+  var c=byId(S.complaints,id);if(!c)return;var o=c.orderId?byId(S.orders,c.orderId):null;
+  var steps=["diterima","ditinjau","selesai"],idx=steps.indexOf(c.status);
+  var tl=steps.map(function(s,i){var hx=c.history.filter(function(x){return x.status===s})[0];return '<div class="'+(i<=idx?"done":"")+'"><b>'+esc(CMP_STATUS[s])+'</b>'+(hx?' · <span class="muted">'+esc(stamp(hx.at))+'</span>'+(hx.note?'<br>'+esc(hx.note):""):"")+'</div>'}).join("");
+  var h='<div class="between"><h2>'+esc(c.code)+'</h2>'+pill("c-"+c.status,CMP_STATUS[c.status])+'</div>'+(c.urgent?'<p class="urgent"><b>Prioritas tinggi</b></p>':"")+
+    '<div class="card"><dl class="kv"><dt>Jenis</dt><dd>'+esc(cmpCat(c.cat).t)+'</dd><dt>Dikirim</dt><dd>'+esc(stamp(c.at))+'</dd>'+(o?'<dt>Pesanan</dt><dd>'+esc(o.code)+'</dd>':"")+(c.therapist?'<dt>Terapis</dt><dd>'+esc(c.therapist)+'</dd>':"")+
+    (admin?'<dt>Pelapor</dt><dd>'+esc(c.name)+' · '+esc(c.wa)+'</dd>':"")+'<dt>Identitas</dt><dd>'+(c.anon?"Dirahasiakan dari terapis":"Tidak dirahasiakan")+'</dd><dt>Minta dihubungi</dt><dd>'+(c.callback?"Ya, lewat WhatsApp":"Tidak")+'</dd></dl><p><b>Kronologi</b></p><p>'+esc(c.text)+'</p></div>'+
+    '<div class="card"><h3>Perkembangan</h3><div class="timeline">'+tl+'</div></div>';
+  if(admin&&c.status!=="selesai"){
+    h+='<div class="card"><label class="f" for="c-resp">Tanggapan untuk pelapor<textarea id="c-resp" placeholder="Contoh: kami sudah menghubungi terapis dan menjadwalkan kunjungan pengganti"></textarea></label><span class="err" id="c-err"></span>'+
+      (c.status==="diterima"?'<button class="btn navy full" data-act="cmp-review" data-id="'+c.id+'">Tandai sedang ditinjau</button>':"")+'<button class="btn full" data-act="cmp-done" data-id="'+c.id+'">Selesaikan dengan tanggapan</button></div>';
+  }
+  if(!admin&&c.status!=="selesai")h+='<p class="note">Tim BekamGo akan memperbarui status aduan ini dan mengirim notifikasi kepada Anda.</p>';
+  h+='<button class="btn ghost full" data-act="close">Tutup</button>';
+  openSheet(h);
+}
+function viewAdminComplaints(){
+  var c={diterima:0,ditinjau:0,selesai:0},urg=0;S.complaints.forEach(function(x){c[x.status]++;if(x.urgent&&x.status!=="selesai")urg++});
+  var h='<div class="pagehead"><h1>Aduan pelanggan</h1><p class="muted">Tangani aduan prioritas tinggi lebih dulu, lalu beri tanggapan kepada pelapor.</p></div>';
+  h+='<div class="grid2"><div class="stat"><b>'+urg+'</b><span>Prioritas tinggi terbuka</span></div><div class="stat"><b>'+c.diterima+'</b><span>Baru diterima</span></div><div class="stat"><b>'+c.ditinjau+'</b><span>Sedang ditinjau</span></div><div class="stat"><b>'+c.selesai+'</b><span>Selesai</span></div></div>';
+  var list=S.complaints.slice().sort(function(a,b){var oa=a.status==="selesai"?2:a.urgent?0:1,ob=b.status==="selesai"?2:b.urgent?0:1;return oa-ob||b.at-a.at});
+  if(!list.length)return h+'<div class="card empty"><p>Belum ada aduan di perangkat ini.</p></div>';
+  return h+list.map(function(x){return '<button class="svc" data-act="cmp-adm" data-id="'+x.id+'"><div class="between" style="width:100%"><h3>'+esc(x.code)+' · '+esc(x.name||"Pelapor")+'</h3>'+pill("c-"+x.status,CMP_STATUS[x.status])+'</div><span class="muted">'+esc(cmpCat(x.cat).t)+'</span><span class="muted">'+esc(stamp(x.at))+(x.therapist?' · '+esc(x.therapist):"")+(x.urgent?' · <b class="urgent">Prioritas tinggi</b>':"")+'</span></button>'}).join("");
+}
+
+/* ---------- foto terapis (ilustrasi bawaan, bisa diganti foto asli oleh admin) ---------- */
+var LOOK={
+  ahmad:{skin:"#C98F65",hair:"#1E1A17",style:"short",beard:true},
+  rudi:{skin:"#B57B52",hair:"#2B2420",style:"wavy",beard:false},
+  nurul:{skin:"#D7A57E",hijab:"#0B2D5B"},
+  sari:{skin:"#C4895F",hijab:"#8C5A7A"}
+};
+function portrait(t){
+  var L=LOOK[t.id]||{skin:"#C98F65",hair:"#222",style:"short"},s=L.skin;
+  var g='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<rect width="120" height="120" fill="#DDF3EC"/><circle cx="96" cy="22" r="30" fill="#BFE9DC"/>';
+  // badan + seragam polo teal dengan kerah putih
+  g+='<path d="M14 120c2-24 20-36 46-36s44 12 46 36z" fill="#00A884"/>'+
+     '<path d="M44 86l16 16 16-16-6-4-10 10-10-10z" fill="#FFFFFF"/>'+
+     '<rect x="52" y="68" width="16" height="20" rx="6" fill="'+s+'"/>';
+  if(L.hijab){
+    g+='<path d="M26 64c0-24 15-40 34-40s34 16 34 40c0 14-6 24-14 30H40c-8-6-14-16-14-30z" fill="'+L.hijab+'"/>'+
+       '<ellipse cx="60" cy="58" rx="20" ry="23" fill="'+s+'"/>'+
+       '<path d="M38 50c4-14 12-20 22-20s18 6 22 20c-6-6-14-9-22-9s-16 3-22 9z" fill="'+L.hijab+'"/>'+
+       '<path d="M40 92c6 6 13 9 20 9s14-3 20-9l6 10H34z" fill="'+L.hijab+'"/>';
+  }else{
+    g+='<ellipse cx="38.5" cy="58" rx="4" ry="6" fill="'+s+'"/><ellipse cx="81.5" cy="58" rx="4" ry="6" fill="'+s+'"/>'+
+       '<ellipse cx="60" cy="56" rx="21" ry="25" fill="'+s+'"/>';
+    g+=L.style==="wavy"
+      ?'<path d="M38 52c-2-18 8-28 22-28s25 8 22 28c-3-6-6-9-10-10-4 4-9 4-13 1-4 3-10 4-14 0-3 2-5 5-7 9z" fill="'+L.hair+'"/>'
+      :'<path d="M38 50c0-16 9-25 22-25s22 9 22 25c-4-7-12-11-22-11s-18 4-22 11z" fill="'+L.hair+'"/>';
+    if(L.beard)g+='<path d="M41 62c2 13 9 20 19 20s17-7 19-20c-3 6-9 9-19 9s-16-3-19-9z" fill="'+L.hair+'" opacity=".85"/>';
+  }
+  g+='<ellipse cx="52" cy="57" rx="2.6" ry="3" fill="#1B1B1B"/><ellipse cx="68" cy="57" rx="2.6" ry="3" fill="#1B1B1B"/>'+
+     '<path d="M47 50q5-3 10 0M63 50q5-3 10 0" stroke="#3A2A20" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+     '<path d="M53 68q7 6 14 0" stroke="#7A3B2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+     '<ellipse cx="47" cy="65" rx="4" ry="2.4" fill="#E58C7A" opacity=".35"/><ellipse cx="73" cy="65" rx="4" ry="2.4" fill="#E58C7A" opacity=".35"/>';
+  return g+'</svg>';
+}
+function therAvatar(t,size){
+  var p=(S.therPhotos||{})[t.id];
+  return '<span class="tav '+(size||"sm")+'">'+(p?'<img src="'+esc(p)+'" alt="Foto '+esc(t.n)+'">':portrait(t))+'</span>';
+}
+function therBadges(t){
+  var b='<span class="ver">'+IC.check+'Bersertifikat</span>';
+  var best=THERAPISTS.slice().sort(function(x,y){return ratingOf(y.id).avg-ratingOf(x.id).avg||ratingOf(y.id).n-ratingOf(x.id).n})[0];
+  var most=THERAPISTS.slice().sort(function(x,y){return y.exp-x.exp})[0];
+  if(best.id===t.id&&ratingOf(t.id).n>=2)b+=' <span class="ver gold">Rating tertinggi</span>';
+  if(most.id===t.id)b+=' <span class="ver navy">Paling berpengalaman</span>';
+  return b;
+}
+function helpSheet(){
+  var act=myOrders().filter(function(o){return o.status!=="menunggu"})[0];
+  openSheet('<h2>Butuh bantuan?</h2><p class="muted">Kami ingin setiap layanan BekamGo terasa aman. Laporkan apa pun yang membuat Anda tidak nyaman.</p>'+emergencyBox()+
+    '<button class="btn full" data-act="cmp-new"'+(act?' data-id="'+act.id+'"':"")+'>Laporkan masalah sekarang</button>'+
+    '<button class="btn ghost full" data-act="tab" data-v="aduan">Lihat status aduan saya</button>'+
+    '<div class="card"><h3>Admin BekamGo</h3><p class="muted">WhatsApp admin: <b>[nomor WA admin]</b></p><p class="muted">Setiap hari 07.00–21.00 WIB (contoh jam layanan)</p></div>'+
+    '<button class="btn ghost full" data-act="close">Tutup</button>');
+}
+function adminTherapistPhotos(){
+  return '<div class="card"><h3>Foto terapis</h3><p class="muted">Ganti ilustrasi dengan foto asli terapis. Foto tersimpan di perangkat ini saja (prototipe).</p>'+
+    THERAPISTS.map(function(t){var has=(S.therPhotos||{})[t.id];return '<div class="hrow" style="cursor:default">'+therAvatar(t,"sm")+'<span class="grow"><b>'+esc(t.n)+'</b><span class="muted">'+(has?"Foto asli terpasang":"Masih ilustrasi")+'</span></span>'+
+      '<label class="btn small ghost" for="ph-'+t.id+'" style="cursor:pointer">'+(has?"Ganti":"Unggah")+'</label><input id="ph-'+t.id+'" type="file" accept="image/*" data-photo="'+t.id+'" hidden>'+
+      (has?'<button class="btn small danger" data-act="photo-del" data-id="'+t.id+'">Hapus</button>':"")+'</div>'}).join("")+'</div>';
+}
+function setPhoto(id,file){
+  if(!file||!/^image\//.test(file.type)){toast("Pilih file gambar (JPG atau PNG).");return}
+  var rd=new FileReader();
+  rd.onload=function(){var im=new Image();im.onload=function(){
+    var c=document.createElement("canvas"),n=240;c.width=n;c.height=n;var x=c.getContext("2d"),s=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,n,n);
+    S.therPhotos=S.therPhotos||{};S.therPhotos[id]=c.toDataURL("image/jpeg",0.82);save();render();toast("Foto "+therById(id).n+" disimpan");
+  };im.onerror=function(){toast("Gambar tidak bisa dibaca. Coba file lain.")};im.src=rd.result};
+  rd.readAsDataURL(file);
+}
+document.addEventListener("change",function(ev){var el=ev.target;if(el.getAttribute&&el.getAttribute("data-photo"))setPhoto(el.getAttribute("data-photo"),el.files&&el.files[0])});
+
+/* ---------- lembar (sheet) ---------- */
+function openSheet(html){var r=document.getElementById("sheetRoot");r.innerHTML='<div class="sheet-bg" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';var f=r.querySelector(".sheet button,.sheet input");if(f)f.focus()}
+function closeSheet(){document.getElementById("sheetRoot").innerHTML=""}
+
+/* ---------- interaksi ---------- */
+function form(){return V.bk||V.solo}
+document.addEventListener("change",function(ev){var el=ev.target;if(el.getAttribute&&el.getAttribute("data-sort")){V.therSort=el.value;keepScroll(render)}});
+document.addEventListener("input",function(ev){var el=ev.target;if(!el.getAttribute)return;var k=el.getAttribute("data-cbind");if(k&&V.cmp)V.cmp[k]=el.type==="checkbox"?el.checked:el.value;if(el.id==="rv-text"&&V.rev)V.rev.text=el.value});
+document.addEventListener("change",function(ev){var el=ev.target;var k=el.getAttribute&&el.getAttribute("data-cbind");if(k&&V.cmp)V.cmp[k]=el.type==="checkbox"?el.checked:el.value});
+function readBind(el){var b=form();if(!b)return;var k=el.getAttribute("data-bind");b[k]=el.type==="checkbox"?el.checked:el.value}
+document.addEventListener("input",function(ev){var el=ev.target;if(el.hasAttribute&&el.hasAttribute("data-bind"))readBind(el)});
+document.addEventListener("change",function(ev){
+  var el=ev.target;
+  if(el.hasAttribute("data-bind")){readBind(el);if(el.getAttribute("data-bind")==="gender")keepScroll(render)}
+  if(el.hasAttribute("data-cond")&&form()){var id=el.getAttribute("data-cond"),a=form().conditions,i=a.indexOf(id);if(el.checked&&i<0)a.push(id);if(!el.checked&&i>-1)a.splice(i,1)}
+});
+function keepScroll(fn){var y=window.scrollY;fn();window.scrollTo(0,y)}
+function toTop(){window.scrollTo(0,0)}
+function showErr(){keepScroll(render);var er=document.querySelector(".err:not(:empty)");if(er)er.scrollIntoView({block:"center"})}
+function num(id){var v=document.getElementById(id).value.trim().replace(",",".");return v===""?NaN:+v}
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest("[data-act]");if(!el)return;
+  var a=el.getAttribute("data-act"),v=el.getAttribute("data-v"),id=el.getAttribute("data-id"),b=V.bk,f=form();
+  switch(a){
+  case "close-bg":if(ev.target===el)closeSheet();return;
+  case "close":closeSheet();return;
+  case "tab":closeSheet();V.bk=null;V.solo=null;V.cmp=null;V.tab=v;render();toTop();return;
+  case "ther-filter":V.therFilter=v;render();return;
+  case "help":helpSheet();return;
+  case "photo-del":if(S.therPhotos)delete S.therPhotos[id];save();render();toast("Foto dihapus, kembali ke ilustrasi");return;
+  case "ther-view":therSheet(id);return;
+  case "book-ther":var tt=therById(id);closeSheet();V.solo=null;V.cmp=null;V.bk=newBooking("");V.bk.therapistPick=id;V.bk.therapistPref=tt.g;render();toTop();return;
+  case "bk-pick":b.therapistPick=b.therapistPick===v?"":v;keepScroll(render);return;
+  case "rev-form":V.rev=null;reviewSheet(id);return;
+  case "rev-star":V.rev.rating=+v;var ta=document.getElementById("rv-text");if(ta)V.rev.text=ta.value;reviewSheet(V.rev.orderId);return;
+  case "rev-save":
+    if(!V.rev.rating){document.getElementById("rv-err").textContent="Pilih jumlah bintang dulu.";return}
+    var ro2=byId(S.orders,V.rev.orderId),th2=therByName(ro2.therapist);
+    S.reviews.push({id:uid("r"),at:Date.now(),orderId:ro2.id,therapist:th2?th2.id:"",wa:ro2.wa,name:(S.profile.name||ro2.bookerName||"Pelanggan").split(" ")[0],rating:V.rev.rating,text:(document.getElementById("rv-text").value||"").trim()});
+    ro2.rating=V.rev.rating;V.rev=null;save();orderSheet(ro2.id,false);toast("Terima kasih, ulasan Anda tampil di profil terapis");return;
+  case "cmp-new":closeSheet();V.bk=null;V.solo=null;V.cmp=newComplaint(id||"");render();toTop();return;
+  case "cmp-close":V.cmp=null;V.tab="aduan";render();toTop();return;
+  case "cmp-cat":V.cmp.cat=v;keepScroll(render);return;
+  case "cmp-submit":
+    var cm=V.cmp,ce={};
+    if(!cm.cat)ce.cat="Pilih jenis masalah.";
+    if(cm.text.trim().length<15)ce.text="Ceritakan kronologinya minimal satu kalimat (15 karakter).";
+    if(!validWA(S.profile.wa)&&!validWA(cm.wa))ce.wa="Isi nomor WhatsApp agar tim bisa menindaklanjuti.";
+    cm.errors=ce;if(Object.keys(ce).length)return showErr();
+    if(!validWA(S.profile.wa)){S.profile.wa=normWA(cm.wa);if(!S.profile.name)S.profile.name=cm.name.trim()}
+    var co=cm.orderId?byId(S.orders,cm.orderId):null,cat=cmpCat(cm.cat);
+    var cx={id:uid("c"),code:"ADU-"+String(++S.cseq).padStart(4,"0"),at:Date.now(),wa:normWA(S.profile.wa),name:S.profile.name||cm.name.trim(),cat:cm.cat,urgent:!!cat.urgent,orderId:cm.orderId,therapist:co?co.therapist:"",text:cm.text.trim(),anon:!!cm.anon,callback:!!cm.callback,status:"diterima",history:[{status:"diterima",at:Date.now(),note:cat.urgent?"Prioritas tinggi: tim akan menghubungi Anda paling lambat 2 jam.":"Tim akan menanggapi paling lambat 1×24 jam."}]};
+    S.complaints.push(cx);pushNotif("","Aduan "+cx.code+" diterima",cx.history[0].note,cx.wa,cx.id);save();
+    V.cmp=null;V.tab="aduan";render();toTop();complaintSheet(cx.id,false);toast("Aduan terkirim");return;
+  case "cmp-view":complaintSheet(id,false);return;
+  case "cmp-adm":complaintSheet(id,true);return;
+  case "cmp-review":case "cmp-done":
+    var cc=byId(S.complaints,id),resp=document.getElementById("c-resp").value.trim();
+    if(a==="cmp-done"&&resp.length<5){document.getElementById("c-err").textContent="Tulis tanggapan untuk pelapor sebelum menyelesaikan aduan.";return}
+    var ns=a==="cmp-done"?"selesai":"ditinjau";cc.status=ns;cc.history.push({status:ns,at:Date.now(),note:resp||(ns==="ditinjau"?"Aduan sedang ditinjau tim BekamGo.":"")});
+    pushNotif("","Aduan "+cc.code+": "+CMP_STATUS[ns].toLowerCase(),resp||"Aduan Anda sedang ditinjau.",cc.wa,cc.id);save();complaintSheet(id,true);render();toast(ns==="selesai"?"Aduan diselesaikan":"Status diperbarui");return;
+  case "notif":showNotifs();return;
+  case "layanan":layananSheet();return;
+  case "book":closeSheet();V.solo=null;V.bk=newBooking(v||"");if(v)V.bk.step=2;render();toTop();return;
+  case "solo":closeSheet();V.bk=null;V.solo=Object.assign(newForm(),{wa:S.profile.wa||"",screen:null});render();toTop();return;
+  case "solo-close":V.solo=null;render();toTop();return;
+  case "demo-user":demoSheet();return;
+  case "demo-go":
+    var dn=document.getElementById("d-name").value.trim(),da=+document.getElementById("d-age").value,dg=document.getElementById("d-g").value,dw=document.getElementById("d-wa").value,de=document.getElementById("d-err");
+    if(dn.length<2){de.textContent="Isi nama Anda.";return}
+    if(!(da>=12&&da<=100)){de.textContent="Isi usia antara 12 dan 100 tahun.";return}
+    if(!dg){de.textContent="Pilih jenis kelamin.";return}
+    if(dw&&!validWA(dw)){de.textContent="Nomor WhatsApp diawali 08 dan berisi 10–14 angka, atau kosongkan.";return}
+    demoUser(dn,da,dg,dw?normWA(dw):(S.profile.wa||"0812"+String(Date.now()).slice(-8)));return;
+  case "bk-back":if(b.step===1)V.bk=null;else{b.step--;b.errors={}}render();toTop();return;
+  case "bk-cancel":V.bk=null;V.tab="kesehatan";render();toTop();return;
+  case "bk-svc":b.service=v;keepScroll(render);return;
+  case "bk-date":b.date=v;if(b.time&&parseDT(v,b.time).getTime()<Date.now()+2*3600e3)b.time="";keepScroll(render);return;
+  case "bk-time":b.time=v;keepScroll(render);return;
+  case "bk-loc":b.locType=v;keepScroll(render);return;
+  case "bk-ther":b.therapistPref=v;keepScroll(render);return;
+  case "f-bph":f.bpHist=v;keepScroll(render);return;
+  case "bk-next":
+    if(b.step===3){b.errors=validateStep3(b);if(Object.keys(b.errors).length)return showErr();
+      b.wa=normWA(b.wa);if(!S.profile.name)S.profile.name=b.bookerName.trim();S.profile.wa=b.wa;save();if(!b.patientName)b.patientName=b.bookerName}
+    b.errors={};b.step++;render();toTop();return;
+  case "scr-reuse":var p=byId(S.screenings,id);if(p){f.patientName=p.name;f.age=String(p.age);f.gender=p.gender;f.bpHist=p.bpHist||"";f.conditions=p.conditions.slice();f.complaint=p.complaint||"";toast("Jawaban sebelumnya disalin. Periksa lagi sebelum lanjut.")}render();return;
+  case "scr-run":
+    f.errors=validateForm(f);
+    if(V.solo&&!validWA(S.profile.wa)){if(!validWA(f.wa))f.errors.wa="Nomor WhatsApp diawali 08 dan berisi 10–14 angka.";}
+    if(Object.keys(f.errors).length)return showErr();
+    if(V.solo&&!validWA(S.profile.wa)){S.profile.wa=normWA(f.wa);if(!S.profile.name)S.profile.name=f.patientName.trim()}
+    f.screen=makeScreening(f,V.bk?b.wa:S.profile.wa);render();toTop();return;
+  case "scr-edit":b.screen=null;render();toTop();return;
+  case "scr-view":var s2=byId(S.screenings,id);if(s2)openSheet('<h2>Skrining mandiri</h2>'+screeningBlock(s2)+'<button class="btn ghost full" data-act="close">Tutup</button>');return;
+  case "chk-view":var c2=byId(S.checks,id);if(c2)openSheet('<h2>Pemeriksaan terapis</h2>'+checkBlock(c2)+'<button class="btn ghost full" data-act="close">Tutup</button>');return;
+  case "bk-submit":
+    var o={id:uid("o"),code:"BG-"+String(++S.seq).padStart(4,"0"),createdAt:Date.now(),service:b.service,date:b.date,time:b.time,locType:b.locType,address:b.address.trim(),kecamatan:b.kecamatan,therapistPref:b.therapistPref,therapistReq:b.therapistPick||"",therapist:"",
+      bookerName:b.bookerName.trim(),wa:normWA(b.wa),patient:{name:b.screen.name,age:b.screen.age,gender:b.screen.gender},screeningId:b.screen.id,reminder:!!b.reminder,status:"menunggu",history:[{status:"menunggu",at:Date.now()}]};
+    S.orders.push(o);pushNotif(o.id,"Pesanan "+o.code+" diterima","Admin akan mengonfirmasi jadwal "+dayLabel(o.date)+" pukul "+o.time+" WIB.");save();
+    V.bk=null;V.tab="orders";render();toTop();orderSheet(o.id,false);toast("Pesanan terkirim");return;
+  case "order":orderSheet(id,false);return;
+  case "cancel-ask":openSheet('<h2>Batalkan pesanan?</h2><p>Jadwal akan dilepas dan admin menerima pemberitahuan.</p><button class="btn danger full" data-act="cancel-do" data-id="'+id+'">Ya, batalkan</button><button class="btn ghost full" data-act="order" data-id="'+id+'">Tidak jadi</button>');return;
+  case "cancel-do":var oc=byId(S.orders,id);if(oc){setStatus(oc,"dibatalkan");pushNotif(oc.id,"Pesanan "+oc.code+" dibatalkan","Anda membatalkan pesanan ini.");save()}closeSheet();render();toast("Pesanan dibatalkan");return;
+  case "rate":var orr=byId(S.orders,id);if(orr){orr.rating=+v;save();orderSheet(id,false);toast("Terima kasih atas penilaiannya")}return;
+  case "reorder":var ro=byId(S.orders,id);if(ro){closeSheet();V.bk=newBooking(ro.service);V.bk.step=2;V.bk.locType=ro.locType;V.bk.address=ro.address;V.bk.kecamatan=ro.kecamatan;V.bk.therapistPref=ro.therapistPref;V.bk.patientName=ro.patient.name;render();toTop()}return;
+  case "profile-save":var w=document.getElementById("p-wa").value;if(w&&!validWA(w)){toast("Nomor WhatsApp diawali 08 dan berisi 10–14 angka.");return}
+    S.profile={name:document.getElementById("p-name").value.trim(),wa:w?normWA(w):"",gender:document.getElementById("p-g").value,birth:document.getElementById("p-birth").value};save();toast("Profil disimpan");render();return;
+  case "reset-ask":openSheet('<h2>Hapus semua data di perangkat ini?</h2><p>Pesanan, riwayat kesehatan, notifikasi, dan profil akan dihapus. Tindakan ini tidak bisa dibatalkan.</p><button class="btn danger full" data-act="reset-do">Hapus semua</button><button class="btn ghost full" data-act="close">Batal</button>');return;
+  case "reset-do":var keepPh=S.therPhotos;S=blank();S.therPhotos=keepPh||{};save();V.bk=null;V.solo=null;V.tab="home";closeSheet();render();toTop();toast("Data perangkat dihapus");return;
+  case "adm-login":openSheet('<h2>Masuk mode admin</h2><label class="f" for="pin">PIN admin<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label><p class="muted">PIN demo prototipe: 1234</p><span class="err" id="pinErr"></span><button class="btn navy full" data-act="adm-pin">Masuk</button><button class="btn ghost full" data-act="close">Batal</button>');return;
+  case "adm-pin":if(document.getElementById("pin").value===ADMIN_PIN){V.mode="admin";V.tab="adm";V.bk=null;V.solo=null;try{sessionStorage.setItem("bekamgo-admin","1")}catch(e){}closeSheet();render();toTop()}else document.getElementById("pinErr").textContent="PIN salah. Coba lagi.";return;
+  case "adm-exit":V.mode="user";V.tab="home";try{sessionStorage.removeItem("bekamgo-admin")}catch(e){}render();toTop();return;
+  case "adm-filter":V.admFilter=v;render();return;
+  case "adm-order":orderSheet(id,true);return;
+  case "seed":seed();return;
+  case "adm-confirm":var o1=byId(S.orders,id);if(o1){var th=document.getElementById("f-ther");setStatus(o1,"dikonfirmasi",{therapist:th?th.value:""});pushNotif(o1.id,"Pesanan "+o1.code+" dikonfirmasi",(o1.therapist||"Terapis")+" akan datang "+dayLabel(o1.date)+" pukul "+o1.time+" WIB.");save()}orderSheet(id,true);render();toast("Pesanan dikonfirmasi");return;
+  case "chk-save":
+    var oo=byId(S.orders,id),sy=num("k-sys"),di=num("k-dia"),pu=num("k-pulse"),te=num("k-temp"),sg=document.getElementById("k-sugar").value.trim(),err=document.getElementById("k-err");
+    if(!(sy>=60&&sy<=260&&di>=30&&di<=160)){err.textContent="Periksa angka tekanan darah.";return}
+    if(!(pu>=30&&pu<=200)){err.textContent="Periksa angka nadi.";return}
+    if(!(te>=34&&te<=42)){err.textContent="Periksa angka suhu, contoh 36,5.";return}
+    var dec=(document.querySelector('input[name="kdec"]:checked')||{}).value||"lanjut";
+    S.checks.push({id:uid("k"),at:Date.now(),wa:oo.wa,orderId:oo.id,name:oo.patient.name,therapist:oo.therapist,service:svc(oo.service).name,sys:sy,dia:di,pulse:pu,temp:te,sugar:sg,decision:dec,note:document.getElementById("k-note").value.trim()});
+    pushNotif(oo.id,"Hasil pemeriksaan tersimpan","Tensi "+sy+"/"+di+" mmHg, nadi "+pu+", suhu "+dec1(te)+" °C. Lihat di Riwayat kesehatan.");save();orderSheet(id,true);render();toast("Pemeriksaan disimpan");return;
+  case "adm-done":var o2=byId(S.orders,id);if(o2){setStatus(o2,"selesai");pushNotif(o2.id,"Layanan "+o2.code+" selesai","Terima kasih. Beri penilaian untuk layanan hari ini.");save()}closeSheet();render();toast("Ditandai selesai");return;
+  case "adm-cancel":var o3=byId(S.orders,id);if(o3){setStatus(o3,"dibatalkan");pushNotif(o3.id,"Pesanan "+o3.code+" tidak dapat dilayani","Pesanan dibatalkan oleh BekamGo. Silakan pilih jadwal lain atau konsultasi ke tenaga kesehatan.");save()}closeSheet();render();toast("Pesanan dibatalkan");return;
+  }
+});
+function showNotifs(){
+  var mine=myOrders(),list=myNotifs();
+  var rem=[],now=Date.now();
+  mine.forEach(function(o){if(o.reminder&&(o.status==="menunggu"||o.status==="dikonfirmasi"))reminderTimes(o).forEach(function(r){rem.push({o:o,r:r})})});
+  rem.sort(function(x,y){return x.r.at-y.r.at});
+  var h='<h2>Pengingat &amp; notifikasi</h2>';
+  h+='<div class="card"><h3>Pengingat WhatsApp terjadwal</h3>'+(rem.length?rem.map(function(x){return '<div class="between"><span>'+esc(x.o.code)+' · '+esc(x.r.label)+'</span><span class="muted">'+esc(stamp(x.r.at))+(x.r.at<now?" · terkirim":"")+'</span></div>'}).join(""):'<p class="muted">Belum ada jadwal aktif. Pengingat dibuat otomatis saat Anda memesan.</p>')+'</div>';
+  h+=list.length?list.map(function(n){return '<button class="opt" data-act="'+(n.cmpId?"cmp-view":"order")+'" data-id="'+(n.cmpId||n.orderId)+'"><span style="flex:1"><b>'+esc(n.title)+'</b><br><span class="muted">'+esc(n.body)+'</span><br><span class="muted">'+esc(stamp(n.at))+'</span></span></button>'}).join(""):'<p class="muted">Belum ada notifikasi.</p>';
+  h+='<button class="btn ghost full" data-act="close">Tutup</button>';
+  S.seenNotif=Date.now();save();render();openSheet(h);
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+render();
+})();
+</script>
+</body>
+</html>
